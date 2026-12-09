@@ -147,6 +147,69 @@ const GALLERY_CARDS = [
   { id: 'c11', projectId: 'prism', art: 'nebula', label: 'Prism Core' },
   { id: 'c12', projectId: 'aether', art: 'circuit', label: 'Aether SVG' }
 ];
+
+function PreviewVideo({ src }) {
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    let animId;
+    let lastDraw = 0;
+
+    video.muted = true;
+    video.play().catch(() => {});
+
+    const draw = (now) => {
+      if (now - lastDraw >= 33 && video.readyState >= 2 && video.videoWidth > 0) {
+        lastDraw = now;
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+
+        const scale = Math.max(cw / vw, ch / vh);
+        const sw = cw / scale;
+        const sh = ch / scale;
+        const sx = (vw - sw) / 2;
+        const sy = (vh - sh) / 2;
+
+        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+      }
+      animId = requestAnimationFrame(draw);
+    };
+
+    animId = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(animId);
+  }, [src]);
+
+  return (
+    <>
+      <video
+        ref={videoRef}
+        src={src}
+        autoPlay
+        loop
+        muted
+        playsInline
+        disablePictureInPicture
+        disableRemotePlayback
+        aria-hidden="true"
+        className="absolute top-0 left-0 w-px h-px opacity-[0.01] pointer-events-none"
+      />
+      <canvas
+        ref={canvasRef}
+        width={360}
+        height={480}
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+      />
+    </>
+  );
+}
 const COPY = {
   ru: {
     navWork: 'Проекты',
@@ -484,15 +547,7 @@ function StudioCardVisual({ art, videoSrc, label, isSelected }) {
   if (videoSrc && !videoFailed) {
     return (
       <div className="relative w-full h-full bg-black overflow-hidden">
-        <video
-          src={videoSrc}
-          autoPlay
-          loop
-          muted
-          playsInline
-          onError={() => setVideoFailed(true)}
-          className="w-full h-full object-cover"
-        />
+      <PreviewVideo src={videoSrc} />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent p-3">
           <span className="font-mono text-[10px] tracking-wider text-stone-200 uppercase">
             {label}
