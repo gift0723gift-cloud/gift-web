@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 // ============================================================================
-// 1. ПРОФИЛЬ И КОНТАКТЫ (впиши свой рабочий юзернейм Telegram)
+// 1. ПРОФИЛЬ И КОНТАКТЫ
 // ============================================================================
 const PROFILE = {
   brand: 'ANDREY / GIFT',
@@ -22,7 +22,7 @@ const PROFILE = {
 };
 
 // ============================================================================
-// 2. 5 ЖИВЫХ ПРОЕКТОВ С ТВОИМИ РАБОЧИМИ ССЫЛКАМИ VERCEL
+// 2. 5 ЖИВЫХ ПРОЕКТОВ С РАЗДЕЛЬНЫМИ ССЫЛКАМИ RU / EN
 // ============================================================================
 const PROJECTS = [
   {
@@ -32,6 +32,7 @@ const PROJECTS = [
     demoUrl: 'https://aether-kinetic-five.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/aether-kinetic',
     ru: {
+      demoUrl: 'https://aether-kinetic-five.vercel.app/?lang=ru',
       title: 'Промо-сайт Aether',
       category: 'Анимации интерфейса и SVG',
       summary:
@@ -39,6 +40,7 @@ const PROJECTS = [
       stack: 'React / Motion / Anime.js'
     },
     en: {
+      demoUrl: 'https://aether-kinetic-five.vercel.app',
       title: 'Aether Product Site',
       category: 'UI Motion & SVG',
       summary:
@@ -53,6 +55,7 @@ const PROJECTS = [
     demoUrl: 'https://prism-3d-nine.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/prism-3d',
     ru: {
+      demoUrl: 'https://prism-3d-nine.vercel.app',
       title: '3D-витрина Prism',
       category: '3D-графика в браузере',
       summary:
@@ -60,6 +63,7 @@ const PROJECTS = [
       stack: 'Three.js / WebGL / React'
     },
     en: {
+      demoUrl: 'https://prism-3d-nine.vercel.app',
       title: 'Prism 3D Showcase',
       category: 'Browser WebGL & Particles',
       summary:
@@ -74,6 +78,7 @@ const PROJECTS = [
     demoUrl: 'https://renovcalc-demo.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/renovcalc-demo',
     ru: {
+      demoUrl: 'https://renovcalc-ru.vercel.app/',
       title: 'Веб-инструмент RenovCalc',
       category: 'Интерактивный расчёт для бизнеса',
       summary:
@@ -81,6 +86,7 @@ const PROJECTS = [
       stack: 'React / Vite / Tailwind CSS'
     },
     en: {
+      demoUrl: 'https://renovcalc-demo.vercel.app',
       title: 'RenovCalc Estimator',
       category: 'Interactive Business Tool',
       summary:
@@ -95,6 +101,7 @@ const PROJECTS = [
     demoUrl: 'https://fintrack-simulator.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/fintrack-simulator',
     ru: {
+      demoUrl: 'https://fintrack-ru.vercel.app',
       title: 'Финансовая панель FinTrack',
       category: 'Веб-приложение и аналитика',
       summary:
@@ -102,6 +109,7 @@ const PROJECTS = [
       stack: 'React / State Logic / UI'
     },
     en: {
+      demoUrl: 'https://fintrack-simulator.vercel.app',
       title: 'FinTrack Dashboard',
       category: 'Web App & Analytics',
       summary:
@@ -116,6 +124,7 @@ const PROJECTS = [
     demoUrl: 'https://focuscanvas-demo.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/focuscanvas-demo',
     ru: {
+      demoUrl: 'https://focuscanvas-ru.vercel.app',
       title: 'Рабочая доска FocusCanvas',
       category: 'Интерфейс веб-сервиса',
       summary:
@@ -123,6 +132,7 @@ const PROJECTS = [
       stack: 'React / Responsive UI'
     },
     en: {
+      demoUrl: 'https://focuscanvas-demo.vercel.app',
       title: 'FocusCanvas Board',
       category: 'Productivity Workspace',
       summary:
@@ -210,6 +220,7 @@ function PreviewVideo({ src }) {
     </>
   );
 }
+
 const COPY = {
   ru: {
     navWork: 'Проекты',
@@ -224,7 +235,7 @@ const COPY = {
     ctaTg: 'Написать в Telegram',
     workEyebrow: 'Интерактивная 3D-витрина',
     workTitle: 'Живые проекты',
-    workHint: 'Поведите курсором для вращения, переключите режим или кликните по карточке',
+    workHint: 'Поведите курсором или свайпните для вращения, переключите режим или кликните по карточке',
     openSite: 'Открыть сайт',
     openCode: 'GitHub',
     scopeEyebrow: 'Что именно делаю',
@@ -277,7 +288,7 @@ const COPY = {
     ctaTg: 'Message on Telegram',
     workEyebrow: 'Interactive 3D Archive',
     workTitle: 'Live Projects',
-    workHint: 'Move cursor to steer orbit, switch geometry mode, or click any card',
+    workHint: 'Move cursor or swipe to spin orbit, switch geometry mode, or click any card',
     openSite: 'Open Live Site',
     openCode: 'GitHub',
     scopeEyebrow: 'Scope & Stack',
@@ -320,9 +331,9 @@ const COPY = {
 };
 
 // ============================================================================
-// 1. ДИНАМИЧНЫЙ 3D-ФОН THREE.JS (АКТИВНЫЕ ВОЛНЫ + ПРИТЯЖЕНИЕ К КУРСОРУ)
+// 1. ДИНАМИЧНЫЙ 3D-ФОН THREE.JS (АКТИВНЫЕ ВОЛНЫ + ПРИТЯЖЕНИЕ К КУРСОРУ И ПАЛЬЦУ)
 // ============================================================================
-function DynamicWaveCanvas() {
+function DynamicWaveCanvas({ waveRef }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -342,6 +353,7 @@ function DynamicWaveCanvas() {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
     const cols = 64;
@@ -391,9 +403,19 @@ function DynamicWaveCanvas() {
     let smoothMouseX = 0;
     let smoothMouseY = 0;
 
+    const updatePointer = (clientX, clientY) => {
+      targetMouseX = (clientX / window.innerWidth - 0.5) * 2;
+      targetMouseY = (clientY / window.innerHeight - 0.5) * 2;
+    };
+
     const onPointerMove = (e) => {
-      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      updatePointer(e.clientX, e.clientY);
+    };
+
+    const onTouchUpdate = (e) => {
+      if (e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
     };
 
     const onResize = () => {
@@ -403,6 +425,8 @@ function DynamicWaveCanvas() {
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('touchstart', onTouchUpdate, { passive: true });
+    window.addEventListener('touchmove', onTouchUpdate, { passive: true });
     window.addEventListener('resize', onResize);
 
     const clock = new THREE.Clock();
@@ -415,6 +439,12 @@ function DynamicWaveCanvas() {
 
       smoothMouseX += (targetMouseX - smoothMouseX) * 0.07;
       smoothMouseY += (targetMouseY - smoothMouseY) * 0.07;
+
+      if (waveRef?.current) {
+        waveRef.current.x = smoothMouseX;
+        waveRef.current.y = smoothMouseY;
+        waveRef.current.t = t;
+      }
 
       const cursorWorldX = smoothMouseX * 8.5;
       const cursorWorldZ = smoothMouseY * 5.2;
@@ -467,6 +497,8 @@ function DynamicWaveCanvas() {
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('touchstart', onTouchUpdate);
+      window.removeEventListener('touchmove', onTouchUpdate);
       window.removeEventListener('resize', onResize);
       geometry.dispose();
       material.dispose();
@@ -475,19 +507,100 @@ function DynamicWaveCanvas() {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [waveRef]);
 
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-0 pointer-events-none opacity-85"
+      className="fixed inset-0 z-0 pointer-events-none overflow-hidden opacity-85"
       aria-hidden="true"
     />
   );
 }
 
 // ============================================================================
-// 2. БЕСШОВНЫЙ ПОРТРЕТ
+// 1.5 ГЛАВНЫЙ ЗАГОЛОВОК, СИНХРОНИЗИРОВАННЫЙ С ВОЛНОЙ ФОНА
+// ============================================================================
+function HeroWaveTitle({ line1, line2, waveRef }) {
+  const wordRefs = useRef([]);
+  const words1 = line1.split(' ');
+  const words2 = line2.split(' ');
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let frameId;
+    const animateWords = () => {
+      frameId = requestAnimationFrame(animateWords);
+      const { x, y, t } = waveRef.current;
+
+      for (let i = 0; i < wordRefs.current.length; i++) {
+        const el = wordRefs.current[i];
+        if (!el) continue;
+
+        const phase = i * 0.65;
+        const waveY = Math.sin(t * 1.1 - phase) * 3.0 + y * (5.0 + (i % 3) * 1.4);
+        const waveX = Math.cos(t * 0.7 - phase) * 1.5 + x * (6.5 + (i % 3) * 1.8);
+        const tilt = Math.sin(t * 0.85 - phase) * 0.4 + x * 0.65;
+
+        el.style.transform = `translate3d(${waveX.toFixed(2)}px, ${waveY.toFixed(
+          2
+        )}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+      }
+    };
+
+    animateWords();
+    return () => cancelAnimationFrame(frameId);
+  }, [line1, line2, waveRef]);
+
+  wordRefs.current = [];
+  let runningIdx = 0;
+
+  return (
+    <motion.h1
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.65, delay: 0.08 }}
+      className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]"
+    >
+      <span className="block">
+        {words1.map((word, idx) => {
+          const refIdx = runningIdx++;
+          return (
+            <span
+              key={`l1-${idx}-${word}`}
+              ref={(el) => {
+                wordRefs.current[refIdx] = el;
+              }}
+              className="inline-block will-change-transform mr-[0.26em] last:mr-0"
+            >
+              {word}
+            </span>
+          );
+        })}
+      </span>
+      <span className="block text-stone-400 pb-1">
+        {words2.map((word, idx) => {
+          const refIdx = runningIdx++;
+          return (
+            <span
+              key={`l2-${idx}-${word}`}
+              ref={(el) => {
+                wordRefs.current[refIdx] = el;
+              }}
+              className="inline-block will-change-transform mr-[0.26em] last:mr-0"
+            >
+              {word}
+            </span>
+          );
+        })}
+      </span>
+    </motion.h1>
+  );
+}
+
+// ============================================================================
+// 2. БЕСШОВНЫЙ ПОРТРЕТ (МЯГКОЕ РАСТВОРЕНИЕ БЕЗ КВАДРАТНОГО КОНТУРА)
 // ============================================================================
 function SeamlessPortrait({ avatarUrl }) {
   const [imgError, setImgError] = useState(false);
@@ -497,17 +610,17 @@ function SeamlessPortrait({ avatarUrl }) {
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto w-full max-w-[440px] select-none"
+      className="relative mx-auto w-full max-w-[420px] select-none"
     >
-      <div className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-r from-amber-500/12 via-transparent to-stone-300/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-r from-amber-500/12 via-transparent to-stone-300/10 blur-3xl" />
 
       <div
-        className="relative aspect-square w-full overflow-hidden"
+        className="relative aspect-square w-full overflow-hidden rounded-full"
         style={{
           WebkitMaskImage:
-            'radial-gradient(ellipse 70% 74% at 50% 48%, black 52%, transparent 96%)',
+            'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)',
           maskImage:
-            'radial-gradient(ellipse 70% 74% at 50% 48%, black 52%, transparent 96%)'
+            'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)'
         }}
       >
         {!imgError ? (
@@ -542,12 +655,10 @@ function SeamlessPortrait({ avatarUrl }) {
 // 3. СТУДИЙНЫЕ ОБЛОЖКИ ДЛЯ КАРТОЧЕК (КОНТРАСТНЫЙ СВЕТ + АВТО-ВИДЕО MP4)
 // ============================================================================
 function StudioCardVisual({ art, videoSrc, label, isSelected }) {
-  const [videoFailed, setVideoFailed] = useState(false);
-
-  if (videoSrc && !videoFailed) {
+  if (videoSrc) {
     return (
       <div className="relative w-full h-full bg-black overflow-hidden">
-      <PreviewVideo src={videoSrc} />
+        <PreviewVideo src={videoSrc} />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent p-3">
           <span className="font-mono text-[10px] tracking-wider text-stone-200 uppercase">
             {label}
@@ -559,7 +670,6 @@ function StudioCardVisual({ art, videoSrc, label, isSelected }) {
 
   return (
     <div className="relative w-full h-full bg-[#050608] overflow-hidden">
-      {/* Studio dramatic lighting per card art type */}
       {art === 'ring' && (
         <>
           <div className="absolute inset-0 bg-gradient-to-b from-[#06090c] via-[#1a0f07] to-[#b85a1c]" />
@@ -729,7 +839,6 @@ function StudioCardVisual({ art, videoSrc, label, isSelected }) {
         </>
       )}
 
-      {/* Subtle bottom vignette & minimal label */}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent px-3 py-2.5 flex items-center justify-between">
         <span className="font-mono text-[9px] sm:text-[10px] tracking-widest uppercase text-stone-200/90">
           {label}
@@ -741,7 +850,7 @@ function StudioCardVisual({ art, videoSrc, label, isSelected }) {
 }
 
 // ============================================================================
-// 4. 3D-ГАЛЕРЕЯ С ГЛУБИНОЙ РЕЗКОСТИ (SPHERE / BARREL / HELIX — БЕЗ DRAG)
+// 4. 3D-ГАЛЕРЕЯ С ГЛУБИНОЙ РЕЗКОСТИ (SPHERE / BARREL / HELIX)
 // ============================================================================
 function getModePosition(index, total, mode, radius) {
   if (mode === 'barrel') {
@@ -766,7 +875,6 @@ function getModePosition(index, total, mode, radius) {
     };
   }
 
-  // Default: SPHERE (Fibonacci Golden Spiral — tight, balanced 3D cluster)
   const phi = Math.acos(1 - (2 * (index + 0.5)) / total);
   const theta = Math.PI * (1 + Math.sqrt(5)) * index;
   return {
@@ -777,14 +885,13 @@ function getModePosition(index, total, mode, radius) {
 }
 
 function DepthOfFieldGallery({ lang, t }) {
-  const [mode, setMode] = useState('sphere'); // 'sphere' | 'barrel' | 'helix'
+  const [mode, setMode] = useState('sphere');
   const [selectedProjectId, setSelectedProjectId] = useState(PROJECTS[0].id);
 
   const stageRef = useRef(null);
   const cardRefs = useRef([]);
   const modeRef = useRef('sphere');
 
-  // Physics state stored in refs for zero-lag 60 FPS animation
   const stateRef = useRef({
     rotY: 0,
     rotX: 0.08,
@@ -794,9 +901,12 @@ function DepthOfFieldGallery({ lang, t }) {
     hoveredCard: -1,
     focusTargetRotY: null,
     touchStartX: null,
+    touchStartY: null,
+    isHorizontalDrag: false,
+    dragDist: 0,
     touchVelY: 0,
     currentCoords: GALLERY_CARDS.map((_, i) =>
-      getModePosition(i, GALLERY_CARDS.length, 'sphere', 200)
+      getModePosition(i, GALLERY_CARDS.length, 'sphere', 180)
     )
   });
 
@@ -805,10 +915,9 @@ function DepthOfFieldGallery({ lang, t }) {
     stateRef.current.focusTargetRotY = null;
   }, [mode]);
 
-  // Smoothly rotate the 3D volume to bring a specific card to the sharp front plane
   const focusCard = (cardIdx) => {
     const isMobile = window.innerWidth < 640;
-    const radius = isMobile ? 132 : 205;
+    const radius = isMobile ? 116 : 205;
     const targetPos = getModePosition(
       cardIdx,
       GALLERY_CARDS.length,
@@ -825,15 +934,14 @@ function DepthOfFieldGallery({ lang, t }) {
       frameId = requestAnimationFrame(tick);
       const s = stateRef.current;
       const isMobile = window.innerWidth < 640;
-      const radius = isMobile ? 132 : 205;
-      const focal = isMobile ? 540 : 760;
+      const radius = isMobile ? 116 : 205;
+      const focal = isMobile ? 520 : 760;
 
-      // 1. Update rotation (auto-orbit + cursor steering + hover brake + focus ease)
       if (s.focusTargetRotY !== null) {
         let diff = (s.focusTargetRotY - s.rotY) % (Math.PI * 2);
         if (diff > Math.PI) diff -= Math.PI * 2;
         if (diff < -Math.PI) diff += Math.PI * 2;
-        s.rotY += diff * 0.075;
+        s.rotY += diff * 0.085;
         if (Math.abs(diff) < 0.015) {
           s.focusTargetRotY = null;
         }
@@ -841,8 +949,10 @@ function DepthOfFieldGallery({ lang, t }) {
         const hoverBrake = s.hoveredCard !== -1 ? 0.14 : 1;
         const baseSpin = 0.0042;
         const cursorSteer = s.pointerInside ? s.pointerX * 0.018 : 0;
-        s.rotY += (baseSpin + cursorSteer) * hoverBrake + s.touchVelY;
-        s.touchVelY *= 0.94;
+        const dragPause = s.isHorizontalDrag ? 0 : 1;
+        s.rotY += (baseSpin + cursorSteer) * hoverBrake * dragPause + s.touchVelY;
+        s.touchVelY *= s.isHorizontalDrag ? 0.72 : 0.95;
+        if (Math.abs(s.touchVelY) < 0.0002) s.touchVelY = 0;
       }
 
       const targetRotX = s.pointerInside ? -s.pointerY * 0.36 : 0.08;
@@ -853,7 +963,6 @@ function DepthOfFieldGallery({ lang, t }) {
       const cosX = Math.cos(s.rotX);
       const sinX = Math.sin(s.rotX);
 
-      // 2. Morph each card smoothly toward active geometry & project to 2D with Depth-of-Field
       for (let i = 0; i < GALLERY_CARDS.length; i++) {
         const el = cardRefs.current[i];
         if (!el) continue;
@@ -864,19 +973,15 @@ function DepthOfFieldGallery({ lang, t }) {
         cur.y += (target.y - cur.y) * 0.085;
         cur.z += (target.z - cur.z) * 0.085;
 
-        // Rotate around Y
         const x1 = cur.x * cosY + cur.z * sinY;
         const z1 = -cur.x * sinY + cur.z * cosY;
-        // Rotate around X
         const y2 = cur.y * cosX - z1 * sinX;
         const z2 = cur.y * sinX + z1 * cosX;
 
-        // Perspective projection
         const pScale = focal / (focal - z2);
         const screenX = x1 * pScale;
         const screenY = y2 * pScale;
 
-        // Depth-of-Field optics: front cards sharp & bright, back cards blurred & moody
         const depthNorm = Math.max(0, Math.min(1, (radius - z2) / (radius * 2)));
         const isHovered = s.hoveredCard === i;
         const blurPx = isHovered ? 0 : Math.pow(depthNorm, 1.35) * 7.5;
@@ -916,24 +1021,49 @@ function DepthOfFieldGallery({ lang, t }) {
 
   const handleTouchStart = (e) => {
     if (e.touches.length === 1) {
-      stateRef.current.touchStartX = e.touches[0].clientX;
+      const s = stateRef.current;
+      s.touchStartX = e.touches[0].clientX;
+      s.touchStartY = e.touches[0].clientY;
+      s.isHorizontalDrag = false;
+      s.dragDist = 0;
+      s.focusTargetRotY = null;
+      s.touchVelY = 0;
     }
   };
 
   const handleTouchMove = (e) => {
-    if (stateRef.current.touchStartX === null || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - stateRef.current.touchStartX;
-    stateRef.current.touchVelY = dx * 0.0022;
-    stateRef.current.touchStartX = e.touches[0].clientX;
+    const s = stateRef.current;
+    if (s.touchStartX === null || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX;
+    const y = e.touches[0].clientY;
+    const dx = x - s.touchStartX;
+    const dy = y - s.touchStartY;
+
+    if (!s.isHorizontalDrag && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 4) {
+      s.isHorizontalDrag = true;
+    }
+
+    if (s.isHorizontalDrag) {
+      s.rotY += dx * 0.012;
+      s.touchVelY = Math.max(-0.14, Math.min(0.14, dx * 0.0085));
+      s.dragDist += Math.abs(dx);
+    }
+
+    s.touchStartX = x;
+    s.touchStartY = y;
   };
 
   const handleTouchEnd = () => {
-    stateRef.current.touchStartX = null;
+    const s = stateRef.current;
+    s.touchStartX = null;
+    s.touchStartY = null;
+    s.isHorizontalDrag = false;
   };
 
   const activeProjectIndex = PROJECTS.findIndex((p) => p.id === selectedProjectId);
   const activeProject = PROJECTS[activeProjectIndex] || PROJECTS[0];
   const activeInfo = activeProject[lang];
+  const activeDemoUrl = activeInfo.demoUrl || activeProject.demoUrl;
 
   const selectProjectByIndex = (idx) => {
     const wrapped = (idx + PROJECTS.length) % PROJECTS.length;
@@ -944,8 +1074,10 @@ function DepthOfFieldGallery({ lang, t }) {
   };
 
   return (
-    <section id="work" className="mx-auto max-w-6xl px-4 sm:px-6 py-14 space-y-7">
-      {/* Header Row */}
+    <section
+      id="work"
+      className="mx-auto max-w-6xl px-4 sm:px-6 py-14 space-y-7 overflow-x-clip"
+    >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
           {t.workTitle}
@@ -953,7 +1085,6 @@ function DepthOfFieldGallery({ lang, t }) {
         <p className="text-xs text-stone-400">{t.workHint}</p>
       </div>
 
-      {/* True 3D Depth-of-Field Stage (без рамки, парит поверх волн) */}
       <div
         ref={stageRef}
         onMouseMove={handleMouseMove}
@@ -961,9 +1092,8 @@ function DepthOfFieldGallery({ lang, t }) {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative h-[430px] sm:h-[560px] w-full flex items-center justify-center select-none"
+        className="relative h-[430px] sm:h-[560px] w-full flex items-center justify-center select-none overflow-x-clip touch-pan-y"
       >
-        {/* Мягкое световое пятно в центре без жёстких краёв */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -972,10 +1102,8 @@ function DepthOfFieldGallery({ lang, t }) {
           }}
         />
 
-        {/* 12 Sculptural Portrait Cards in 3D Space */}
         <div className="relative w-full h-full flex items-center justify-center">
           {GALLERY_CARDS.map((card, idx) => {
-            const proj = PROJECTS.find((p) => p.id === card.projectId);
             const isSelected = card.projectId === selectedProjectId;
 
             return (
@@ -994,10 +1122,14 @@ function DepthOfFieldGallery({ lang, t }) {
                   }
                 }}
                 onClick={() => {
+                  if (stateRef.current.dragDist > 10) {
+                    stateRef.current.dragDist = 0;
+                    return;
+                  }
                   setSelectedProjectId(card.projectId);
                   focusCard(idx);
                 }}
-                className={`absolute w-[108px] h-[146px] sm:w-[152px] sm:h-[206px] rounded-xl overflow-hidden text-left shadow-[0_24px_50px_rgba(0,0,0,0.85)] will-change-transform cursor-pointer border transition-colors ${
+                className={`absolute w-[104px] h-[140px] sm:w-[152px] sm:h-[206px] rounded-xl overflow-hidden text-left shadow-[0_24px_50px_rgba(0,0,0,0.85)] will-change-transform cursor-pointer border transition-colors ${
                   isSelected
                     ? 'border-amber-300/65'
                     : 'border-white/[0.08] hover:border-white/40'
@@ -1014,7 +1146,6 @@ function DepthOfFieldGallery({ lang, t }) {
           })}
         </div>
 
-        {/* Bottom Mode Switcher: SPHERE / BARREL / HELIX */}
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-1 rounded-md border border-white/15 bg-black/85 backdrop-blur-xl p-1">
           {[
             { id: 'sphere', label: 'SPHERE' },
@@ -1045,7 +1176,6 @@ function DepthOfFieldGallery({ lang, t }) {
         </div>
       </div>
 
-      {/* Selected Project Details & Direct Links */}
       <div className="rounded-3xl border border-white/10 bg-[#0d0e12]/85 backdrop-blur-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-3">
@@ -1077,7 +1207,6 @@ function DepthOfFieldGallery({ lang, t }) {
         </div>
 
         <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4 shrink-0">
-          {/* Quick Project Switcher */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -1114,10 +1243,9 @@ function DepthOfFieldGallery({ lang, t }) {
             </button>
           </div>
 
-          {/* Action Links */}
           <div className="flex flex-wrap items-center gap-2.5">
             <a
-              href={activeProject.demoUrl}
+              href={activeDemoUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 hover:bg-amber-200 text-stone-950 px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors"
@@ -1147,13 +1275,14 @@ function DepthOfFieldGallery({ lang, t }) {
 export default function App() {
   const [lang, setLang] = useState('ru');
   const [openCap, setOpenCap] = useState(0);
+  const waveRef = useRef({ x: 0, y: 0, t: 0 });
 
   const t = COPY[lang];
 
   return (
-    <div className="min-h-screen bg-[#070709] text-stone-100 relative selection:bg-amber-300 selection:text-stone-950">
+    <div className="min-h-screen bg-[#070709] text-stone-100 relative overflow-x-clip selection:bg-amber-300 selection:text-stone-950">
       {/* Reactive Three.js Wave Field */}
-      <DynamicWaveCanvas />
+      <DynamicWaveCanvas waveRef={waveRef} />
 
       {/* Minimal Header */}
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#070709]/75 backdrop-blur-md">
@@ -1205,9 +1334,9 @@ export default function App() {
         </div>
       </header>
 
-      <main id="top" className="relative z-10">
+      <main id="top" className="relative z-10 overflow-x-clip">
         {/* HERO */}
-        <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center overflow-x-clip">
           <div className="lg:col-span-7 space-y-6">
             <motion.p
               initial={{ opacity: 0, y: 10 }}
@@ -1218,15 +1347,11 @@ export default function App() {
               {t.eyebrow}
             </motion.p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08 }}
-              className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]"
-            >
-              <span className="block">{t.heroTitle1}</span>
-              <span className="block text-stone-400 pb-1">{t.heroTitle2}</span>
-            </motion.h1>
+            <HeroWaveTitle
+              line1={t.heroTitle1}
+              line2={t.heroTitle2}
+              waveRef={waveRef}
+            />
 
             <motion.p
               initial={{ opacity: 0, y: 16 }}
