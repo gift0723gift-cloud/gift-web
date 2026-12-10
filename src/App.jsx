@@ -333,7 +333,7 @@ const COPY = {
 // ============================================================================
 // 1. ДИНАМИЧНЫЙ 3D-ФОН THREE.JS (АКТИВНЫЕ ВОЛНЫ + ПРИТЯЖЕНИЕ К КУРСОРУ И ПАЛЬЦУ)
 // ============================================================================
-function DynamicWaveCanvas({ waveRef }) {
+function DynamicWaveCanvas() {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -440,12 +440,7 @@ function DynamicWaveCanvas({ waveRef }) {
       smoothMouseX += (targetMouseX - smoothMouseX) * 0.07;
       smoothMouseY += (targetMouseY - smoothMouseY) * 0.07;
 
-      if (waveRef?.current) {
-        waveRef.current.x = smoothMouseX;
-        waveRef.current.y = smoothMouseY;
-        waveRef.current.t = t;
-      }
-
+    
       const cursorWorldX = smoothMouseX * 8.5;
       const cursorWorldZ = smoothMouseY * 5.2;
 
@@ -507,7 +502,7 @@ function DynamicWaveCanvas({ waveRef }) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [waveRef]);
+  }, []);
 
   return (
     <div
@@ -521,83 +516,6 @@ function DynamicWaveCanvas({ waveRef }) {
 // ============================================================================
 // 1.5 ГЛАВНЫЙ ЗАГОЛОВОК, СИНХРОНИЗИРОВАННЫЙ С ВОЛНОЙ ФОНА
 // ============================================================================
-function HeroWaveTitle({ line1, line2, waveRef }) {
-  const wordRefs = useRef([]);
-  const words1 = line1.split(' ');
-  const words2 = line2.split(' ');
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let frameId;
-    const animateWords = () => {
-      frameId = requestAnimationFrame(animateWords);
-      const { x, y, t } = waveRef.current;
-
-      for (let i = 0; i < wordRefs.current.length; i++) {
-        const el = wordRefs.current[i];
-        if (!el) continue;
-
-        const phase = i * 0.65;
-        const waveY = Math.sin(t * 1.1 - phase) * 3.0 + y * (5.0 + (i % 3) * 1.4);
-        const waveX = Math.cos(t * 0.7 - phase) * 1.5 + x * (6.5 + (i % 3) * 1.8);
-        const tilt = Math.sin(t * 0.85 - phase) * 0.4 + x * 0.65;
-
-        el.style.transform = `translate3d(${waveX.toFixed(2)}px, ${waveY.toFixed(
-          2
-        )}px, 0) rotate(${tilt.toFixed(2)}deg)`;
-      }
-    };
-
-    animateWords();
-    return () => cancelAnimationFrame(frameId);
-  }, [line1, line2, waveRef]);
-
-  wordRefs.current = [];
-  let runningIdx = 0;
-
-  return (
-    <motion.h1
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.65, delay: 0.08 }}
-      className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]"
-    >
-      <span className="block">
-        {words1.map((word, idx) => {
-          const refIdx = runningIdx++;
-          return (
-            <span
-              key={`l1-${idx}-${word}`}
-              ref={(el) => {
-                wordRefs.current[refIdx] = el;
-              }}
-              className="inline-block will-change-transform mr-[0.26em] last:mr-0"
-            >
-              {word}
-            </span>
-          );
-        })}
-      </span>
-      <span className="block text-stone-400 pb-1">
-        {words2.map((word, idx) => {
-          const refIdx = runningIdx++;
-          return (
-            <span
-              key={`l2-${idx}-${word}`}
-              ref={(el) => {
-                wordRefs.current[refIdx] = el;
-              }}
-              className="inline-block will-change-transform mr-[0.26em] last:mr-0"
-            >
-              {word}
-            </span>
-          );
-        })}
-      </span>
-    </motion.h1>
-  );
-}
 
 // ============================================================================
 // 2. БЕСШОВНЫЙ ПОРТРЕТ (МЯГКОЕ РАСТВОРЕНИЕ БЕЗ КВАДРАТНОГО КОНТУРА)
@@ -1275,14 +1193,14 @@ function DepthOfFieldGallery({ lang, t }) {
 export default function App() {
   const [lang, setLang] = useState('ru');
   const [openCap, setOpenCap] = useState(0);
-  const waveRef = useRef({ x: 0, y: 0, t: 0 });
+
 
   const t = COPY[lang];
 
   return (
     <div className="min-h-screen bg-[#070709] text-stone-100 relative overflow-x-clip selection:bg-amber-300 selection:text-stone-950">
       {/* Reactive Three.js Wave Field */}
-      <DynamicWaveCanvas waveRef={waveRef} />
+      <DynamicWaveCanvas/>
 
       {/* Minimal Header */}
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#070709]/75 backdrop-blur-md">
@@ -1347,11 +1265,15 @@ export default function App() {
               {t.eyebrow}
             </motion.p>
 
-            <HeroWaveTitle
-              line1={t.heroTitle1}
-              line2={t.heroTitle2}
-              waveRef={waveRef}
-            />
+           <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
+              className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]"
+            >
+              <span className="block">{t.heroTitle1}</span>
+              <span className="block text-stone-400 pb-1">{t.heroTitle2}</span>
+            </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 16 }}
