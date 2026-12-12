@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'motion/react';
+import { SiteBuilder } from './components/SiteBuilder';
 import {
   ArrowUpRight,
   Code2,
@@ -1316,6 +1317,7 @@ export default function App() {
 
         {/* TRUE 3D DEPTH-OF-FIELD GALLERY */}
         <DepthOfFieldGallery lang={lang} t={t} />
+        <SiteBuilder lang={lang} telegramUrl={PROFILE.telegramUrl} />
 
         {/* CAPABILITIES */}
         <section id="scope" className="mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
