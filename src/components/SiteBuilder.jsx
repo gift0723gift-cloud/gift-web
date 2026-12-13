@@ -513,6 +513,38 @@ useEffect(() => {
             })}
           </div>
 
+{/* Быстрые переключатели над макетом только для мобильных */}
+<div className="flex flex-wrap gap-1.5 lg:hidden">
+  {t.addons.map((addon) => {
+    const isOn = selected[addon.id];
+    const shortLabel = addon.title.includes('RU / EN')
+      ? 'RU / EN'
+      : addon.title.includes('Telegram')
+        ? 'Telegram'
+        : addon.title.split(' ')[0];
+
+    return (
+      <button
+        key={`mob-${addon.id}`}
+        type="button"
+        onClick={() => toggleAddon(addon.id)}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+          isOn
+            ? 'border-amber-300/60 bg-amber-300/15 text-amber-200'
+            : 'border-white/15 bg-white/[0.03] text-stone-400'
+        }`}
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${
+            isOn ? 'bg-amber-300' : 'bg-stone-500'
+          }`}
+        />
+        <span>{shortLabel}</span>
+      </button>
+    );
+  })}
+</div>
+
           {/* Окно браузера с мини-сайтом (без перекрытий и шторки) */}
           <div
             className={`relative rounded-3xl border overflow-hidden shadow-2xl transition-colors duration-500 ${
@@ -714,22 +746,22 @@ useEffect(() => {
                             <SlidersHorizontal size={13} />
                             <span>{p.calcTitle}</span>
                           </span>
-                          <span
-                            className={`font-mono text-sm font-extrabold ${
-                              isPremiumTheme ? 'text-white' : 'text-stone-900'
-                            }`}
-                          >
-                            {t.currency(area * p.calcRate)}
-                          </span>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <div className="flex justify-between text-[11px] opacity-75 font-mono">
-                            <span>{p.calcAreaLabel}</span>
-                            <span>
-                              {area} {p.calcUnit}
-                            </span>
+                      
+                         <span
+  className={`font-mono text-sm font-extrabold whitespace-nowrap shrink-0 ${
+    isPremiumTheme ? 'text-white' : 'text-stone-900'
+  }`}
+>
+  {t.currency(area * p.calcRate)}
+</span>
                           </div>
+                          <div className="space-y-1.5">
+                    <div className="flex justify-between text-[11px] opacity-75 font-mono">
+                      <span>{p.calcAreaLabel}</span>
+                      <span>
+                        {area} {p.calcUnit}
+                      </span>
+                    </div>
                           <input
                             type="range"
                             min={30}
@@ -803,12 +835,19 @@ useEffect(() => {
                           className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 text-[10px] font-medium text-amber-200/90"
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-amber-300 animate-pulse" />
-                          {lang === 'en'
-                            ? 'Live UI · Hover menu, cards & CTA'
-                            : 'Live UI · Наведите на меню, карточки и кнопку'}
-                        </motion.span>
-                      )
-                    )}
+                         <span className="hidden sm:inline">
+                        {lang === 'en'
+                          ? 'Live UI · Hover menu, cards & CTA'
+                          : 'Live UI · Наведите на меню, карточки и кнопку'}
+                      </span>
+                      <span className="sm:hidden">
+                        {lang === 'en'
+                          ? 'Live UI · Tap cards & button'
+                          : 'Live UI · Нажмите на карточки и кнопку'}
+                      </span>
+                    </motion.span>
+                  )
+                )}
                   </div>
                 )}
               </div>

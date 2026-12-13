@@ -1,7 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'motion/react';
-import { SiteBuilder } from './components/SiteBuilder';
+
+const SiteBuilder = lazy(() =>
+  import('./components/SiteBuilder').then((m) => ({ default: m.SiteBuilder }))
+);
 import {
   ArrowUpRight,
   Code2,
@@ -158,8 +161,7 @@ const GALLERY_CARDS = [
   { id: 'c11', projectId: 'prism', art: 'nebula', label: 'Prism Core' },
   { id: 'c12', projectId: 'aether', art: 'circuit', label: 'Aether SVG' }
 ];
-
-function PreviewVideo({ src }) {
+function PreviewVideo({ src, onError }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -200,18 +202,20 @@ function PreviewVideo({ src }) {
 
   return (
     <>
-      <video
-        ref={videoRef}
-        src={src}
-        autoPlay
-        loop
-        muted
-        playsInline
-        disablePictureInPicture
-        disableRemotePlayback
-        aria-hidden="true"
-        className="absolute top-0 left-0 w-px h-px opacity-[0.01] pointer-events-none"
-      />
+  <video
+  ref={videoRef}
+  src={src}
+  autoPlay
+  loop
+  muted
+  playsInline
+  preload="metadata"
+  onError={onError}
+  disablePictureInPicture
+  disableRemotePlayback
+  aria-hidden="true"
+  className="absolute top-0 left-0 w-px h-px opacity-[0.01] pointer-events-none"
+/>
       <canvas
         ref={canvasRef}
         width={360}
@@ -225,6 +229,7 @@ function PreviewVideo({ src }) {
 const COPY = {
   ru: {
     navWork: 'Проекты',
+    navPricing: 'Цены',
     navScope: 'Направления',
     navContact: 'Telegram',
     eyebrow: 'Веб-разработка · Интерактивный UI · 3D и боты',
@@ -278,6 +283,7 @@ const COPY = {
   },
   en: {
     navWork: 'Projects',
+    navPricing: 'Pricing',
     navScope: 'Capabilities',
     navContact: 'Telegram',
     eyebrow: 'Web Development · Interactive UI · 3D & Bots',
@@ -357,8 +363,9 @@ function DynamicWaveCanvas() {
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
-    const cols = 64;
-    const rows = 38;
+   const isMobile = window.innerWidth < 768;
+const cols = isMobile ? 34 : 64;
+const rows = isMobile ? 22 : 38;
     const count = cols * rows;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
@@ -430,13 +437,14 @@ function DynamicWaveCanvas() {
     window.addEventListener('touchmove', onTouchUpdate, { passive: true });
     window.addEventListener('resize', onResize);
 
-    const clock = new THREE.Clock();
-    let frameId;
-    const tempColor = new THREE.Color();
+  const startTime = performance.now();
+let frameId;
+const tempColor = new THREE.Color();
 
-    const animate = () => {
-      frameId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime() * 1.35;
+const animate = () => {
+  frameId = requestAnimationFrame(animate);
+  if (document.hidden) return;
+  const t = ((performance.now() - startTime) / 1000) * 1.35;
 
       smoothMouseX += (targetMouseX - smoothMouseX) * 0.07;
       smoothMouseY += (targetMouseY - smoothMouseY) * 0.07;
@@ -573,11 +581,13 @@ function SeamlessPortrait({ avatarUrl }) {
 // ============================================================================
 // 3. СТУДИЙНЫЕ ОБЛОЖКИ ДЛЯ КАРТОЧЕК (КОНТРАСТНЫЙ СВЕТ + АВТО-ВИДЕО MP4)
 // ============================================================================
-function StudioCardVisual({ art, videoSrc, label, isSelected }) {
-  if (videoSrc) {
+function StudioCardVisual({ art, videoSrc, label, isSelected, shouldPlayVideo }) {
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  if (videoSrc && shouldPlayVideo && !videoFailed) {
     return (
       <div className="relative w-full h-full bg-black overflow-hidden">
-        <PreviewVideo src={videoSrc} />
+        <PreviewVideo src={videoSrc} onError={() => setVideoFailed(true)} />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent p-3">
           <span className="font-mono text-[10px] tracking-wider text-stone-200 uppercase">
             {label}
@@ -808,6 +818,24 @@ function DepthOfFieldGallery({ lang, t }) {
   const [selectedProjectId, setSelectedProjectId] = useState(PROJECTS[0].id);
 
   const stageRef = useRef(null);
+  const sectionRef = useRef(null);
+const [canPlayVideos, setCanPlayVideos] = useState(false);
+
+useEffect(() => {
+  const el = sectionRef.current;
+  if (!el) return;
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      const isDesktop = window.innerWidth >= 768;
+      setCanPlayVideos(entry.isIntersecting && isDesktop);
+    },
+    { rootMargin: '150px 0px' }
+  );
+
+  observer.observe(el);
+  return () => observer.disconnect();
+}, []);
   const cardRefs = useRef([]);
   const modeRef = useRef('sphere');
 
@@ -993,10 +1021,11 @@ function DepthOfFieldGallery({ lang, t }) {
   };
 
   return (
-    <section
-      id="work"
-      className="mx-auto max-w-6xl px-4 sm:px-6 py-14 space-y-7 overflow-x-clip"
-    >
+  <section
+    id="work"
+    ref={sectionRef}
+    className="mx-auto max-w-6xl px-4 sm:px-6 py-14 space-y-7 overflow-x-clip"
+  >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
           {t.workTitle}
@@ -1054,12 +1083,13 @@ function DepthOfFieldGallery({ lang, t }) {
                     : 'border-white/[0.08] hover:border-white/40'
                 }`}
               >
-                <StudioCardVisual
-                  art={card.art}
-                  videoSrc={card.videoSrc || null}
-                  label={card.label}
-                  isSelected={isSelected}
-                />
+            <StudioCardVisual
+  art={card.art}
+  videoSrc={card.videoSrc || null}
+  label={card.label}
+  isSelected={isSelected}
+  shouldPlayVideo={canPlayVideos}
+/>
               </button>
             );
           })}
@@ -1178,11 +1208,22 @@ function DepthOfFieldGallery({ lang, t }) {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 hover:border-white/40 text-stone-200 px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors"
             >
-              <Code2 size={15} />
+             <Code2 size={15} />
               <span>{t.openCode}</span>
             </a>
           </div>
         </div>
+      </div>
+
+      {/* Все 5 проектов в DOM для поисковых систем */}
+      <div className="sr-only">
+        {PROJECTS.map((proj) => (
+          <article key={proj.id}>
+            <h3>{proj[lang].title}</h3>
+            <p>{proj[lang].category} — {proj[lang].summary}</p>
+            <p>{proj[lang].stack}</p>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -1212,10 +1253,12 @@ export default function App() {
           >
             {PROFILE.brand}
           </a>
-
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-stone-400">
+<nav className="hidden md:flex items-center gap-8 text-xs font-medium text-stone-400">
             <a href="#work" className="hover:text-white transition-colors">
               {t.navWork}
+            </a>
+            <a href="#pricing" className="hover:text-white transition-colors">
+              {t.navPricing}
             </a>
             <a href="#scope" className="hover:text-white transition-colors">
               {t.navScope}
@@ -1240,15 +1283,15 @@ export default function App() {
               ))}
             </div>
 
-            <a
-              href={PROFILE.telegramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-stone-100 hover:bg-amber-200 text-stone-950 px-4 py-1.5 text-xs font-bold transition-colors"
-            >
-              <span>{t.navContact}</span>
-              <ArrowUpRight size={14} />
-            </a>
+       <a
+  href={PROFILE.telegramUrl}
+  target="_blank"
+  rel="noreferrer"
+  className="inline-flex items-center gap-1 rounded-full bg-stone-100 hover:bg-amber-200 text-stone-950 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold transition-colors"
+>
+  <span>{t.navContact}</span>
+  <ArrowUpRight size={14} />
+</a>
           </div>
         </div>
       </header>
@@ -1317,7 +1360,18 @@ export default function App() {
 
         {/* TRUE 3D DEPTH-OF-FIELD GALLERY */}
         <DepthOfFieldGallery lang={lang} t={t} />
-        <SiteBuilder lang={lang} telegramUrl={PROFILE.telegramUrl} />
+        <Suspense
+  fallback={
+    <div
+      id="pricing"
+      className="mx-auto max-w-6xl px-4 sm:px-6 py-16 text-center font-mono text-xs text-stone-500"
+    >
+      {lang === 'ru' ? 'Загрузка конструктора...' : 'Loading builder...'}
+    </div>
+  }
+>
+  <SiteBuilder lang={lang} telegramUrl={PROFILE.telegramUrl} />
+</Suspense>
 
         {/* CAPABILITIES */}
         <section id="scope" className="mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
@@ -1358,27 +1412,24 @@ export default function App() {
                       </span>
                     </div>
                   </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: 'easeInOut' }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pt-3 pl-8 sm:pl-14 pr-4 max-w-2xl space-y-2">
-                          <p className="text-sm sm:text-base text-stone-400 leading-relaxed">
-                            {item.detail}
-                          </p>
-                          <p className="md:hidden font-mono text-xs text-stone-500">
-                            {item.stack}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+<motion.div
+  initial={false}
+  animate={{
+    height: isOpen ? 'auto' : 0,
+    opacity: isOpen ? 1 : 0
+  }}
+  transition={{ duration: 0.25, ease: 'easeInOut' }}
+  className="overflow-hidden"
+>
+  <div className="pt-3 pl-8 sm:pl-14 pr-4 max-w-2xl space-y-2">
+    <p className="text-sm sm:text-base text-stone-400 leading-relaxed">
+      {item.detail}
+    </p>
+    <p className="md:hidden font-mono text-xs text-stone-500">
+      {item.stack}
+    </p>
+  </div>
+</motion.div>
                 </div>
               );
             })}
