@@ -1264,11 +1264,11 @@ export default function App() {
             <a href="#pricing" className="hover:text-white transition-colors">
               {t.navPricing}
             </a>
-            <a href="#scope" className="hover:text-white transition-colors">
+          <a href="#scope" className="hover:text-white transition-colors">
               {t.navScope}
-              <a href="#faq" className="hover:text-white transition-colors">
-  FAQ
-</a>
+            </a>
+            <a href="#faq" className="hover:text-white transition-colors">
+              FAQ
             </a>
           </nav>
 
