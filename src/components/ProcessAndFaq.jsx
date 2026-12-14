@@ -183,7 +183,7 @@ export function ProcessAndFaq({ lang = 'ru', telegramUrl }) {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
+      <section id="faq" className="scroll-mt-20 mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-amber-300/90">
