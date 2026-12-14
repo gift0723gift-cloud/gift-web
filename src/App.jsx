@@ -19,8 +19,8 @@ import {
 // 1. ПРОФИЛЬ И КОНТАКТЫ
 // ============================================================================
 const PROFILE = {
-  brand: 'ANDREY / GIFT',
-  avatarUrl: '/avatar.jpg',
+  brand: 'WEB / 3D / BOTS',
+  avatarUrl: '/avatar.webp',
   telegramUrl: 'https://t.me/Gift_Web_lab',
   githubUrl: 'https://github.com/gift0723gift-cloud'
 };
@@ -552,11 +552,14 @@ function SeamlessPortrait({ avatarUrl }) {
       >
         {!imgError ? (
           <img
-            src={avatarUrl}
-            alt="Andrey"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover object-center contrast-[1.04]"
-          />
+  src={avatarUrl}
+  alt="Веб-разработчик"
+  width={420}
+  height={420}
+  fetchPriority="high"
+  onError={() => setImgError(true)}
+  className="h-full w-full object-cover object-center contrast-[1.04]"
+/>
         ) : (
           <div className="flex h-full w-full items-center justify-center rounded-3xl border border-white/10 bg-white/[0.02] text-xs font-mono text-stone-400">
             public/avatar.jpg

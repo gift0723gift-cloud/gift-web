@@ -376,8 +376,8 @@ const [autoCardIdx, setAutoCardIdx] = useState(-1);
 
   const [selected, setSelected] = useState({
     motion: true,
-    threeD: true,
-    calc: true,
+    threeD: false,
+    calc: false,
     telegram: false,
     multilang: false
   });
@@ -768,6 +768,7 @@ useEffect(() => {
                             max={120}
                             step={5}
                             value={area}
+                            aria-label={p.calcAreaLabel}
                             onChange={(e) => setArea(Number(e.target.value))}
                             className="w-full accent-amber-400 cursor-pointer"
                           />
