@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'motion/react';
+import { ProcessAndFaq } from './components/ProcessAndFaq';
 
 const SiteBuilder = lazy(() =>
   import('./components/SiteBuilder').then((m) => ({ default: m.SiteBuilder }))
@@ -1265,6 +1266,9 @@ export default function App() {
             </a>
             <a href="#scope" className="hover:text-white transition-colors">
               {t.navScope}
+              <a href="#faq" className="hover:text-white transition-colors">
+  FAQ
+</a>
             </a>
           </nav>
 
@@ -1438,6 +1442,8 @@ export default function App() {
             })}
           </div>
         </section>
+
+        <ProcessAndFaq lang={lang} telegramUrl={PROFILE.telegramUrl} />
 
         {/* FOOTER */}
         <footer id="contact" className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-20">
