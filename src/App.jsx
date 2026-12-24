@@ -611,7 +611,6 @@ function DynamicWaveCanvas({ reducedMotion }) {
     />
   );
 }
-
 // ============================================================================
 // 2. ПОРТРЕТ (С ЧИСТЫМ FALLBACK И УЧЁТОМ REDUCED MOTION)
 // ============================================================================
@@ -620,56 +619,57 @@ function SeamlessPortrait({ avatarUrl, alt, reducedMotion }) {
 
   return (
     <motion.div
-      initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto w-full max-w-[420px] select-none"
+      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      className="relative mx-auto w-full max-w-[400px] select-none"
     >
-      <div className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-r from-[#e0a66c]/12 via-transparent to-stone-300/10 blur-3xl" />
-
+      {/* Слой 1: плавное растворение нижней границы (шея и плечи уходят в темноту) */}
       <div
-        className="relative aspect-square w-full overflow-hidden rounded-full"
+        className="relative aspect-[4/4.4] w-full overflow-hidden"
         style={
           !imgError
             ? {
                 WebkitMaskImage:
-                  'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)',
+                  'linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,0.55) 78%, transparent 98%)',
                 maskImage:
-                  'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)'
+                  'linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,0.55) 78%, transparent 98%)'
               }
             : undefined
         }
       >
-        {!imgError ? (
-          <img
-            src={avatarUrl}
-            alt={alt}
-            width={420}
-            height={420}
-            fetchPriority="high"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover object-center contrast-[1.04]"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-full border border-[#e0a66c]/25 bg-[#0d0e12]">
-            <span className="font-mono text-4xl font-bold tracking-widest text-[#e0a66c]">
-              GW
-            </span>
-          </div>
-        )}
-
-        {!reducedMotion && !imgError && (
-          <motion.div
-            animate={{ x: ['-100%', '240%'] }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              repeatDelay: 6,
-              ease: 'easeInOut'
-            }}
-            className="pointer-events-none absolute inset-y-0 left-1/2 w-1/3 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent skew-x-12"
-          />
-        )}
+        {/* Слой 2: мягкий вертикальный овал по центру лица без жёсткой круглой кромки */}
+        <div
+          className="h-full w-full"
+          style={
+            !imgError
+              ? {
+                  WebkitMaskImage:
+                    'radial-gradient(ellipse 46% 52% at 50% 44%, #000 44%, rgba(0,0,0,0.68) 66%, rgba(0,0,0,0.18) 84%, transparent 100%)',
+                  maskImage:
+                    'radial-gradient(ellipse 46% 52% at 50% 44%, #000 44%, rgba(0,0,0,0.68) 66%, rgba(0,0,0,0.18) 84%, transparent 100%)'
+                }
+              : undefined
+          }
+        >
+          {!imgError ? (
+            <img
+              src={avatarUrl}
+              alt={alt}
+              width={400}
+              height={440}
+              fetchPriority="high"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover object-top brightness-[0.9] contrast-[1.22]"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center rounded-3xl border border-[#e0a66c]/25 bg-[#0d0e12]">
+              <span className="font-mono text-4xl font-bold tracking-widest text-[#e0a66c]">
+                GW
+              </span>
+            </div>
+          )}
+        </div>
       </div>
     </motion.div>
   );
