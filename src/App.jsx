@@ -2,10 +2,6 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import * as THREE from 'three';
 import { motion, AnimatePresence } from 'motion/react';
 import { ProcessAndFaq } from './components/ProcessAndFaq';
-
-const SiteBuilder = lazy(() =>
-  import('./components/SiteBuilder').then((m) => ({ default: m.SiteBuilder }))
-);
 import {
   ArrowUpRight,
   Code2,
@@ -13,26 +9,57 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Minus
+  Minus,
+  Menu,
+  X,
+  Copy,
+  Check
 } from 'lucide-react';
+
+const SiteBuilder = lazy(() =>
+  import('./components/SiteBuilder').then((m) => ({ default: m.SiteBuilder }))
+);
+
+// ============================================================================
+// ХУК: УЧЁТ НАСТРОЙКИ УМЕНЬШЕНИЯ ДВИЖЕНИЯ В ОС
+// ============================================================================
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setReduced(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return reduced;
+}
 
 // ============================================================================
 // 1. ПРОФИЛЬ И КОНТАКТЫ
 // ============================================================================
 const PROFILE = {
   brand: 'WEB / 3D / BOTS',
+  handle: '@Gift_Web_lab',
   avatarUrl: '/avatar.webp',
   telegramUrl: 'https://t.me/Gift_Web_lab',
   githubUrl: 'https://github.com/gift0723gift-cloud'
 };
 
 // ============================================================================
-// 2. 5 ЖИВЫХ ПРОЕКТОВ С РАЗДЕЛЬНЫМИ ССЫЛКАМИ RU / EN
+// 2. ЖИВЫЕ ПРОЕКТЫ (ДОБАВЛЯЙ НОВЫЕ СЮДА — 3D-СФЕРА ПОДХВАТИТ АВТОМАТИЧЕСКИ)
 // ============================================================================
 const PROJECTS = [
   {
     id: 'aether',
-    index: '01',
+    label: 'Aether UI',
+    art: 'flare',
+    posterSrc: '/previews/aether.webp',
     videoSrc: '/previews/aether.mp4',
     demoUrl: 'https://aether-kinetic-five.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/aether-kinetic',
@@ -55,12 +82,14 @@ const PROJECTS = [
   },
   {
     id: 'prism',
-    index: '02',
+    label: 'Prism 3D',
+    art: 'ring',
+    posterSrc: '/previews/prism.webp',
     videoSrc: '/previews/prism.mp4',
     demoUrl: 'https://prism-3d-nine.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/prism-3d',
     ru: {
-      demoUrl: 'https://prism-3d-nine.vercel.app',
+     demoUrl: 'https://prism-3d-nine.vercel.app/?lang=ru',
       title: '3D-витрина Prism',
       category: '3D-графика в браузере',
       summary:
@@ -78,12 +107,14 @@ const PROJECTS = [
   },
   {
     id: 'renovcalc',
-    index: '03',
+    label: 'RenovCalc',
+    art: 'amberMonolith',
+    posterSrc: '/previews/renovcalc.webp',
     videoSrc: '/previews/renovcalc.mp4',
     demoUrl: 'https://renovcalc-demo.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/renovcalc-demo',
-    ru: {
-      demoUrl: 'https://renovcalc-ru.vercel.app/',
+   ru: {
+  demoUrl: 'https://renovcalc-demo.vercel.app/?lang=ru',
       title: 'Веб-инструмент RenovCalc',
       category: 'Интерактивный расчёт для бизнеса',
       summary:
@@ -101,12 +132,14 @@ const PROJECTS = [
   },
   {
     id: 'fintrack',
-    index: '04',
+    label: 'FinTrack',
+    art: 'orb',
+    posterSrc: '/previews/fintrack.webp',
     videoSrc: '/previews/fintrack.mp4',
     demoUrl: 'https://fintrack-simulator.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/fintrack-simulator',
     ru: {
-      demoUrl: 'https://fintrack-ru.vercel.app',
+      demoUrl: 'https://fintrack-simulator.vercel.app/?lang=ru',
       title: 'Финансовая панель FinTrack',
       category: 'Веб-приложение и аналитика',
       summary:
@@ -124,12 +157,14 @@ const PROJECTS = [
   },
   {
     id: 'focuscanvas',
-    index: '05',
+    label: 'FocusCanvas',
+    art: 'prismGlass',
+    posterSrc: '/previews/focuscanvas.webp',
     videoSrc: '/previews/focuscanvas.mp4',
     demoUrl: 'https://focuscanvas-demo.vercel.app',
     githubUrl: 'https://github.com/gift0723gift-cloud/focuscanvas-demo',
     ru: {
-      demoUrl: 'https://focuscanvas-ru.vercel.app',
+      demoUrl: 'https://focuscanvas-demo.vercel.app/?lang=ru',
       title: 'Рабочая доска FocusCanvas',
       category: 'Интерфейс веб-сервиса',
       summary:
@@ -147,24 +182,19 @@ const PROJECTS = [
   }
 ];
 
-// 12 вертикальных карточек в 3D-облаке (раскрывают 5 проектов с разных ракурсов)
-const GALLERY_CARDS = [
-  { id: 'c1', projectId: 'prism', art: 'ring', label: 'Prism 3D', videoSrc: '/previews/prism.mp4' },
-  { id: 'c2', projectId: 'aether', art: 'flare', label: 'Aether UI', videoSrc: '/previews/aether.mp4' },
-  { id: 'c3', projectId: 'renovcalc', art: 'amberMonolith', label: 'RenovCalc', videoSrc: '/previews/renovcalc.mp4' },
-  { id: 'c4', projectId: 'fintrack', art: 'orb', label: 'FinTrack', videoSrc: '/previews/fintrack.mp4' },
-  { id: 'c5', projectId: 'focuscanvas', art: 'prismGlass', label: 'FocusCanvas', videoSrc: '/previews/focuscanvas.mp4' },
-  { id: 'c6', projectId: 'aether', art: 'waveGrid', label: 'Aether Bento', videoSrc: '/previews/aether-2.mp4' },
-  { id: 'c7', projectId: 'prism', art: 'crimsonGlow', label: 'Prism WebGL' },
-  { id: 'c8', projectId: 'renovcalc', art: 'blueprint', label: 'RenovCalc UI' },
-  { id: 'c9', projectId: 'fintrack', art: 'horizon', label: 'FinTrack Flow' },
-  { id: 'c10', projectId: 'focuscanvas', art: 'chromeArc', label: 'FocusCanvas' },
-  { id: 'c11', projectId: 'prism', art: 'nebula', label: 'Prism Core' },
-  { id: 'c12', projectId: 'aether', art: 'circuit', label: 'Aether SVG' }
-];
-function PreviewVideo({ src, onError }) {
+// ============================================================================
+// ВИДЕО-ПРЕВЬЮ: ИГРАЕТ ТОЛЬКО ПОКА СЕКЦИЯ В КАДРЕ (24 FPS + ПАУЗА ОФФСКРИН)
+// ============================================================================
+function PreviewVideo({ src, isPlaying, onFirstFrame, onError }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const hasPaintedRef = useRef(false);
+  const onFirstFrameRef = useRef(onFirstFrame);
+  onFirstFrameRef.current = onFirstFrame;
+
+  useEffect(() => {
+    hasPaintedRef.current = false;
+  }, [src]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -172,51 +202,88 @@ function PreviewVideo({ src, onError }) {
     if (!video || !canvas) return;
 
     const ctx = canvas.getContext('2d');
-    let animId;
+    if (!ctx) return;
+
+    let animId = null;
     let lastDraw = 0;
 
-    video.muted = true;
-    video.play().catch(() => {});
+    const drawFrame = () => {
+      if (video.readyState < 2 || video.videoWidth === 0) return;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
 
-    const draw = (now) => {
-      if (now - lastDraw >= 33 && video.readyState >= 2 && video.videoWidth > 0) {
-        lastDraw = now;
-        const cw = canvas.width;
-        const ch = canvas.height;
-        const vw = video.videoWidth;
-        const vh = video.videoHeight;
+      const scale = Math.max(cw / vw, ch / vh);
+      const sw = cw / scale;
+      const sh = ch / scale;
+      const sx = (vw - sw) / 2;
+      const sy = (vh - sh) / 2;
 
-        const scale = Math.max(cw / vw, ch / vh);
-        const sw = cw / scale;
-        const sh = ch / scale;
-        const sx = (vw - sw) / 2;
-        const sy = (vh - sh) / 2;
-
-        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+      if (!hasPaintedRef.current) {
+        hasPaintedRef.current = true;
+        onFirstFrameRef.current?.();
       }
-      animId = requestAnimationFrame(draw);
     };
 
-    animId = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(animId);
-  }, [src]);
+    const handleReady = () => {
+      if (!isPlaying && video.currentTime < 0.1 && video.duration > 0.3) {
+        video.currentTime = 0.2;
+      } else {
+        drawFrame();
+      }
+    };
+
+    const handleSeeked = () => drawFrame();
+
+    video.muted = true;
+    video.addEventListener('loadeddata', handleReady);
+    video.addEventListener('canplay', handleReady);
+    video.addEventListener('seeked', handleSeeked);
+
+    if (video.readyState >= 2) {
+      drawFrame();
+    }
+
+    if (isPlaying) {
+      video.play().catch(() => {});
+      const loop = (now) => {
+        if (!document.hidden && now - lastDraw >= 42) {
+          lastDraw = now;
+          drawFrame();
+        }
+        animId = requestAnimationFrame(loop);
+      };
+      animId = requestAnimationFrame(loop);
+    } else {
+      video.pause();
+    }
+
+    return () => {
+      video.removeEventListener('loadeddata', handleReady);
+      video.removeEventListener('canplay', handleReady);
+      video.removeEventListener('seeked', handleSeeked);
+      if (animId !== null) cancelAnimationFrame(animId);
+      video.pause();
+    };
+  }, [src, isPlaying]);
 
   return (
     <>
-  <video
-  ref={videoRef}
-  src={src}
-  autoPlay
-  loop
-  muted
-  playsInline
-  preload="metadata"
-  onError={onError}
-  disablePictureInPicture
-  disableRemotePlayback
-  aria-hidden="true"
-  className="absolute top-0 left-0 w-px h-px opacity-[0.01] pointer-events-none"
-/>
+      <video
+        ref={videoRef}
+        src={src}
+        loop
+        muted
+        playsInline
+        preload="auto"
+        onError={onError}
+        disablePictureInPicture
+        disableRemotePlayback
+        aria-hidden="true"
+        className="absolute top-0 left-0 w-px h-px opacity-[0.01] pointer-events-none"
+      />
       <canvas
         ref={canvasRef}
         width={360}
@@ -233,44 +300,46 @@ const COPY = {
     navPricing: 'Цены',
     navScope: 'Направления',
     navContact: 'Telegram',
-    eyebrow: 'Веб-разработка · Интерактивный UI · 3D и боты',
+    openMenu: 'Открыть меню навигации',
+    closeMenu: 'Закрыть меню навигации',
+    portraitAlt: 'Портрет веб-разработчика',
     heroTitle1: 'Сайты, веб-инструменты',
     heroTitle2: 'и автоматизация для бизнеса.',
     heroSub:
       'Собираю быстрые промо-сайты с живой анимацией и 3D-графикой, удобные веб-сервисы под задачи компании и Telegram-ботов с выгрузкой заявок в Google Таблицы.',
     ctaWork: 'Смотреть проекты',
     ctaTg: 'Написать в Telegram',
-    workEyebrow: 'Интерактивная 3D-витрина',
     workTitle: 'Живые проекты',
-    workHint: 'Поведите курсором или свайпните для вращения, переключите режим или кликните по карточке',
+    workHint: 'Поведите курсором или свайпните сферу, чтобы выбрать проект',
+    prevProject: 'Предыдущий проект',
+    nextProject: 'Следующий проект',
     openSite: 'Открыть сайт',
     openCode: 'GitHub',
-    scopeEyebrow: 'Что именно делаю',
     scopeTitle: 'Направления работы',
     capabilities: [
       {
-        num: '01',
+        id: 'promo',
         title: 'Промо-сайты и лендинги с нестандартной анимацией',
         stack: 'React / Vite / Motion / Anime.js',
         detail:
           'Проектирую живые сайты, которые плавно работают на 60 FPS, корректно открываются на телефонах и не выглядят как потоковый конструктор.'
       },
       {
-        num: '02',
+        id: '3d',
         title: 'Интерактивная 3D-графика прямо в браузере',
         stack: 'Three.js / WebGL',
         detail:
           'Встраиваю лёгкие 3D-объекты, системы частиц и фоновые шейдеры для презентации продуктов, технологичных брендов и главных экранов.'
       },
       {
-        num: '03',
+        id: 'tools',
         title: 'Веб-инструменты для бизнеса и личные кабинеты',
         stack: 'React / Tailwind CSS / Supabase',
         detail:
           'Интерактивные расчётчики стоимости, финансовые панели, планировщики и внутренние веб-приложения под конкретные процессы компании.'
       },
       {
-        num: '04',
+        id: 'bots',
         title: 'Telegram-боты и интеграция с Google Таблицами',
         stack: 'Telegram Bot API / Google Apps Script / Sheets',
         detail:
@@ -280,51 +349,55 @@ const COPY = {
     footerTitle: 'Есть идея проекта или задача по сайту?',
     footerText:
       'Напишите в Telegram в свободной форме: что нужно сделать, какие есть примеры или сроки. Отвечаю лично.',
-    footerBtn: 'Написать в Telegram'
+    footerBtn: 'Написать в Telegram',
+    copiedLabel: 'Скопировано',
+    copyHandleAria: 'Скопировать ник в Telegram'
   },
   en: {
     navWork: 'Projects',
     navPricing: 'Pricing',
     navScope: 'Capabilities',
     navContact: 'Telegram',
-    eyebrow: 'Web Development · Interactive UI · 3D & Bots',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
+    portraitAlt: 'Web developer portrait',
     heroTitle1: 'Websites, business tools,',
     heroTitle2: 'and workflow automation.',
     heroSub:
       'I build fast animated websites and browser 3D scenes, custom web tools for daily business tasks, and Telegram bots synced with Google Sheets.',
     ctaWork: 'Explore Projects',
     ctaTg: 'Message on Telegram',
-    workEyebrow: 'Interactive 3D Archive',
     workTitle: 'Live Projects',
-    workHint: 'Move cursor or swipe to spin orbit, switch geometry mode, or click any card',
+    workHint: 'Move cursor or swipe the sphere to inspect each project',
+    prevProject: 'Previous project',
+    nextProject: 'Next project',
     openSite: 'Open Live Site',
     openCode: 'GitHub',
-    scopeEyebrow: 'Scope & Stack',
     scopeTitle: 'What I build',
     capabilities: [
       {
-        num: '01',
+        id: 'promo',
         title: 'Animated Product Sites & Custom Landing Pages',
         stack: 'React / Vite / Motion / Anime.js',
         detail:
           'Responsive sites with smooth 60 FPS transitions, scroll choreography, and SVG animation instead of generic templates.'
       },
       {
-        num: '02',
+        id: '3d',
         title: 'Browser 3D Showcases & Interactive Backgrounds',
         stack: 'Three.js / WebGL',
         detail:
           'Lightweight WebGL models, particle fields, and reactive surfaces built to load fast on desktop and mobile browsers.'
       },
       {
-        num: '03',
+        id: 'tools',
         title: 'Custom Business Web Tools & Dashboards',
         stack: 'React / Tailwind CSS / Supabase',
         detail:
           'Interactive pricing estimators, financial trackers, and internal workspaces tailored to real company workflows.'
       },
       {
-        num: '04',
+        id: 'bots',
         title: 'Telegram Bots & Google Sheets Automation',
         stack: 'Telegram Bot API / Google Apps Script / Sheets',
         detail:
@@ -334,14 +407,16 @@ const COPY = {
     footerTitle: 'Have a website or web tool in mind?',
     footerText:
       'Send a quick message on Telegram with your idea or reference links. You talk directly to the developer building it.',
-    footerBtn: 'Message on Telegram'
+    footerBtn: 'Message on Telegram',
+    copiedLabel: 'Copied',
+    copyHandleAria: 'Copy Telegram handle'
   }
 };
 
 // ============================================================================
-// 1. ДИНАМИЧНЫЙ 3D-ФОН THREE.JS (АКТИВНЫЕ ВОЛНЫ + ПРИТЯЖЕНИЕ К КУРСОРУ И ПАЛЬЦУ)
+// 1. ДИНАМИЧНЫЙ 3D-ФОН THREE.JS (УЧИТЫВАЕТ prefers-reduced-motion)
 // ============================================================================
-function DynamicWaveCanvas() {
+function DynamicWaveCanvas({ reducedMotion }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -364,9 +439,9 @@ function DynamicWaveCanvas() {
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
-   const isMobile = window.innerWidth < 768;
-const cols = isMobile ? 34 : 64;
-const rows = isMobile ? 22 : 38;
+    const isMobile = window.innerWidth < 768;
+    const cols = isMobile ? 34 : 64;
+    const rows = isMobile ? 22 : 38;
     const count = cols * rows;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
@@ -411,48 +486,11 @@ const rows = isMobile ? 22 : 38;
     let targetMouseY = 0;
     let smoothMouseX = 0;
     let smoothMouseY = 0;
+    const tempColor = new THREE.Color();
 
-    const updatePointer = (clientX, clientY) => {
-      targetMouseX = (clientX / window.innerWidth - 0.5) * 2;
-      targetMouseY = (clientY / window.innerHeight - 0.5) * 2;
-    };
-
-    const onPointerMove = (e) => {
-      updatePointer(e.clientX, e.clientY);
-    };
-
-    const onTouchUpdate = (e) => {
-      if (e.touches.length > 0) {
-        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    };
-
-    const onResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('touchstart', onTouchUpdate, { passive: true });
-    window.addEventListener('touchmove', onTouchUpdate, { passive: true });
-    window.addEventListener('resize', onResize);
-
-  const startTime = performance.now();
-let frameId;
-const tempColor = new THREE.Color();
-
-const animate = () => {
-  frameId = requestAnimationFrame(animate);
-  if (document.hidden) return;
-  const t = ((performance.now() - startTime) / 1000) * 1.35;
-
-      smoothMouseX += (targetMouseX - smoothMouseX) * 0.07;
-      smoothMouseY += (targetMouseY - smoothMouseY) * 0.07;
-
-    
-      const cursorWorldX = smoothMouseX * 8.5;
-      const cursorWorldZ = smoothMouseY * 5.2;
+    const renderWaveFrame = (t, usePointer) => {
+      const cursorWorldX = usePointer ? smoothMouseX * 8.5 : 999;
+      const cursorWorldZ = usePointer ? smoothMouseY * 5.2 : 999;
 
       const posAttr = geometry.attributes.position;
       const colAttr = geometry.attributes.color;
@@ -471,7 +509,7 @@ const animate = () => {
           const dx = x - cursorWorldX;
           const dz = z - cursorWorldZ;
           const distSq = dx * dx + dz * dz;
-          const cursorLift = Math.exp(-distSq * 0.14) * 1.25;
+          const cursorLift = usePointer ? Math.exp(-distSq * 0.14) * 1.25 : 0;
 
           posAttr.array[idx * 3 + 1] = swell + cursorLift;
 
@@ -490,11 +528,62 @@ const animate = () => {
 
       posAttr.needsUpdate = true;
       colAttr.needsUpdate = true;
+      renderer.render(scene, camera);
+    };
+
+    const onResize = () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (reducedMotion) renderWaveFrame(0.6, false);
+    };
+
+    window.addEventListener('resize', onResize);
+
+    if (reducedMotion) {
+      renderWaveFrame(0.6, false);
+      return () => {
+        window.removeEventListener('resize', onResize);
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+        if (container.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
+        }
+      };
+    }
+
+    const updatePointer = (clientX, clientY) => {
+      targetMouseX = (clientX / window.innerWidth - 0.5) * 2;
+      targetMouseY = (clientY / window.innerHeight - 0.5) * 2;
+    };
+
+    const onPointerMove = (e) => updatePointer(e.clientX, e.clientY);
+    const onTouchUpdate = (e) => {
+      if (e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('touchstart', onTouchUpdate, { passive: true });
+    window.addEventListener('touchmove', onTouchUpdate, { passive: true });
+
+    const startTime = performance.now();
+    let frameId;
+
+    const animate = () => {
+      frameId = requestAnimationFrame(animate);
+      if (document.hidden) return;
+      const t = ((performance.now() - startTime) / 1000) * 1.35;
+
+      smoothMouseX += (targetMouseX - smoothMouseX) * 0.07;
+      smoothMouseY += (targetMouseY - smoothMouseY) * 0.07;
 
       points.rotation.y += (smoothMouseX * 0.22 - points.rotation.y) * 0.05;
       points.rotation.x += (smoothMouseY * 0.11 - points.rotation.x) * 0.05;
 
-      renderer.render(scene, camera);
+      renderWaveFrame(t, true);
     };
 
     animate();
@@ -512,7 +601,7 @@ const animate = () => {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <div
@@ -524,113 +613,95 @@ const animate = () => {
 }
 
 // ============================================================================
-// 1.5 ГЛАВНЫЙ ЗАГОЛОВОК, СИНХРОНИЗИРОВАННЫЙ С ВОЛНОЙ ФОНА
+// 2. ПОРТРЕТ (С ЧИСТЫМ FALLBACK И УЧЁТОМ REDUCED MOTION)
 // ============================================================================
-
-// ============================================================================
-// 2. БЕСШОВНЫЙ ПОРТРЕТ (МЯГКОЕ РАСТВОРЕНИЕ БЕЗ КВАДРАТНОГО КОНТУРА)
-// ============================================================================
-function SeamlessPortrait({ avatarUrl }) {
+function SeamlessPortrait({ avatarUrl, alt, reducedMotion }) {
   const [imgError, setImgError] = useState(false);
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
+      initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
       className="relative mx-auto w-full max-w-[420px] select-none"
     >
-      <div className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-r from-amber-500/12 via-transparent to-stone-300/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-r from-[#e0a66c]/12 via-transparent to-stone-300/10 blur-3xl" />
 
       <div
         className="relative aspect-square w-full overflow-hidden rounded-full"
-        style={{
-          WebkitMaskImage:
-            'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)',
-          maskImage:
-            'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)'
-        }}
+        style={
+          !imgError
+            ? {
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)',
+                maskImage:
+                  'radial-gradient(ellipse 47% 47% at 50% 50%, #000 52%, rgba(0,0,0,0.65) 70%, rgba(0,0,0,0.16) 86%, transparent 100%)'
+              }
+            : undefined
+        }
       >
         {!imgError ? (
           <img
-  src={avatarUrl}
-  alt="Веб-разработчик"
-  width={420}
-  height={420}
-  fetchPriority="high"
-  onError={() => setImgError(true)}
-  className="h-full w-full object-cover object-center contrast-[1.04]"
-/>
+            src={avatarUrl}
+            alt={alt}
+            width={420}
+            height={420}
+            fetchPriority="high"
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover object-center contrast-[1.04]"
+          />
         ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-3xl border border-white/10 bg-white/[0.02] text-xs font-mono text-stone-400">
-            public/avatar.jpg
+          <div className="flex h-full w-full items-center justify-center rounded-full border border-[#e0a66c]/25 bg-[#0d0e12]">
+            <span className="font-mono text-4xl font-bold tracking-widest text-[#e0a66c]">
+              GW
+            </span>
           </div>
         )}
 
-        <motion.div
-          animate={{ x: ['-100%', '240%'] }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            repeatDelay: 6,
-            ease: 'easeInOut'
-          }}
-          className="pointer-events-none absolute inset-y-0 left-1/2 w-1/3 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent skew-x-12"
-        />
+        {!reducedMotion && !imgError && (
+          <motion.div
+            animate={{ x: ['-100%', '240%'] }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              repeatDelay: 6,
+              ease: 'easeInOut'
+            }}
+            className="pointer-events-none absolute inset-y-0 left-1/2 w-1/3 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent skew-x-12"
+          />
+        )}
       </div>
     </motion.div>
   );
 }
 
 // ============================================================================
-// 3. СТУДИЙНЫЕ ОБЛОЖКИ ДЛЯ КАРТОЧЕК (КОНТРАСТНЫЙ СВЕТ + АВТО-ВИДЕО MP4)
+// 3. ВИЗУАЛ КАРТОЧКИ (ПОДЛОЖКА -> WEBP-ПОСТЕР -> ВИДЕО НА ПК)
 // ============================================================================
-function StudioCardVisual({ art, videoSrc, label, isSelected, shouldPlayVideo }) {
+function StudioCardVisual({
+  art,
+  posterSrc,
+  videoSrc,
+  label,
+  isSelected,
+  canUseVideo,
+  isPlaying
+}) {
+  const [posterFailed, setPosterFailed] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-
-  if (videoSrc && shouldPlayVideo && !videoFailed) {
-    return (
-      <div className="relative w-full h-full bg-black overflow-hidden">
-        <PreviewVideo src={videoSrc} onError={() => setVideoFailed(true)} />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent p-3">
-          <span className="font-mono text-[10px] tracking-wider text-stone-200 uppercase">
-            {label}
-          </span>
-        </div>
-      </div>
-    );
-  }
+  const [hasFrame, setHasFrame] = useState(false);
 
   return (
     <div className="relative w-full h-full bg-[#050608] overflow-hidden">
+      {/* Слой 1: Стилизованная подложка (показывается, пока не загружен постер или если его нет) */}
       {art === 'ring' && (
         <>
           <div className="absolute inset-0 bg-gradient-to-b from-[#06090c] via-[#1a0f07] to-[#b85a1c]" />
           <div className="absolute bottom-0 inset-x-0 h-[44%] bg-gradient-to-t from-[#d9742b]/85 via-[#8c3d12]/40 to-transparent" />
-          <svg viewBox="0 0 180 240" className="absolute inset-0 w-full h-full">
-            <ellipse
-              cx="90"
-              cy="128"
-              rx="48"
-              ry="24"
-              fill="none"
-              stroke="#fff4e0"
-              strokeWidth="4.5"
-              opacity="0.92"
-            />
-            <ellipse
-              cx="90"
-              cy="128"
-              rx="48"
-              ry="24"
-              fill="none"
-              stroke="#ffaa55"
-              strokeWidth="12"
-              opacity="0.22"
-            />
+          <svg viewBox="0 0 180 240" className="absolute inset-0 w-full h-full" aria-hidden="true">
+            <ellipse cx="90" cy="128" rx="48" ry="24" fill="none" stroke="#fff4e0" strokeWidth="4.5" opacity="0.92" />
+            <ellipse cx="90" cy="128" rx="48" ry="24" fill="none" stroke="#e0a66c" strokeWidth="12" opacity="0.24" />
             <circle cx="54" cy="113" r="4" fill="#ffffff" />
-            <line x1="36" y1="113" x2="72" y2="113" stroke="#ffffff" strokeWidth="1.2" opacity="0.85" />
-            <line x1="54" y1="95" x2="54" y2="131" stroke="#ffffff" strokeWidth="1.2" opacity="0.85" />
           </svg>
         </>
       )}
@@ -639,16 +710,16 @@ function StudioCardVisual({ art, videoSrc, label, isSelected, shouldPlayVideo })
         <>
           <div className="absolute inset-0 bg-gradient-to-br from-[#0e191e] via-[#070a0d] to-[#17110d]" />
           <div className="absolute top-[36%] left-[20%] w-32 h-24 rounded-full bg-white/80 blur-2xl" />
-          <div className="absolute top-[42%] left-[10%] w-40 h-10 bg-gradient-to-r from-transparent via-amber-100/90 to-transparent -rotate-12 blur-md" />
-          <div className="absolute inset-x-4 bottom-8 h-[1px] bg-gradient-to-r from-transparent via-cyan-200/50 to-transparent" />
+          <div className="absolute top-[42%] left-[10%] w-40 h-10 bg-gradient-to-r from-transparent via-[#f0c896]/90 to-transparent -rotate-12 blur-md" />
+          <div className="absolute inset-x-4 bottom-8 h-[1px] bg-gradient-to-r from-transparent via-[#e0a66c]/50 to-transparent" />
         </>
       )}
 
       {art === 'amberMonolith' && (
         <>
           <div className="absolute inset-0 bg-gradient-to-tr from-[#07151b] via-[#0e1418] to-[#040608]" />
-          <div className="absolute top-[22%] right-[12%] w-28 h-40 rounded-lg bg-gradient-to-tr from-[#c94a12] via-[#ff8833] to-[#ffe6ba] opacity-90 blur-[2px]" />
-          <div className="absolute top-[22%] left-[18%] w-20 h-40 rounded-lg bg-gradient-to-b from-[#16272e] to-[#06090c] border-r border-amber-300/40" />
+          <div className="absolute top-[22%] right-[12%] w-28 h-40 rounded-lg bg-gradient-to-tr from-[#b56327] via-[#e0a66c] to-[#f8dec0] opacity-90 blur-[2px]" />
+          <div className="absolute top-[22%] left-[18%] w-20 h-40 rounded-lg bg-gradient-to-b from-[#16272e] to-[#06090c] border-r border-[#e0a66c]/40" />
           <div className="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-t from-black via-black/90 to-transparent" />
         </>
       )}
@@ -656,7 +727,7 @@ function StudioCardVisual({ art, videoSrc, label, isSelected, shouldPlayVideo })
       {art === 'orb' && (
         <>
           <div className="absolute inset-0 bg-gradient-to-b from-[#08131a] via-[#0a0c10] to-[#1f1308]" />
-          <div className="absolute top-[34%] left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-gradient-to-tr from-[#090c10] via-[#38bdf8]/40 to-[#fff6e5] shadow-[0_0_45px_rgba(56,189,248,0.45)]" />
+          <div className="absolute top-[34%] left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-gradient-to-tr from-[#090c10] via-[#38bdf8]/40 to-[#fff6e5] shadow-[0_0_45px_rgba(56,189,248,0.4)]" />
           <div className="absolute top-[39%] left-[56%] w-6 h-6 rounded-full bg-white blur-[4px]" />
         </>
       )}
@@ -665,146 +736,66 @@ function StudioCardVisual({ art, videoSrc, label, isSelected, shouldPlayVideo })
         <>
           <div className="absolute inset-0 bg-gradient-to-br from-[#0e1418] via-[#090a0d] to-[#1d140e]" />
           <div className="absolute top-[20%] left-1/2 -translate-x-1/2 w-24 h-36 rounded-2xl border border-white/25 bg-gradient-to-br from-white/25 via-white/5 to-transparent backdrop-blur-md rotate-6 shadow-[0_0_40px_rgba(255,255,255,0.12)]" />
-          <div className="absolute bottom-[24%] left-[25%] w-16 h-16 rounded-full bg-teal-300/35 blur-xl" />
+          <div className="absolute bottom-[24%] left-[25%] w-16 h-16 rounded-full bg-[#e0a66c]/35 blur-xl" />
         </>
       )}
 
-      {art === 'waveGrid' && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#061210] via-[#070a0b] to-[#050608]" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="grid grid-cols-5 gap-2.5 p-5">
-              {Array.from({ length: 25 }).map((_, i) => {
-                const bright = i === 12 || i === 7 || i === 17 || i === 11 || i === 13;
-                return (
-                  <span
-                    key={i}
-                    className={`h-3.5 w-3.5 rounded-sm ${
-                      bright
-                        ? 'bg-emerald-300 shadow-[0_0_14px_rgba(110,231,183,0.9)]'
-                        : 'bg-white/12'
-                    }`}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        </>
+      {!['ring', 'flare', 'amberMonolith', 'orb', 'prismGlass'].includes(art) && (
+        <div className="absolute inset-0 bg-gradient-to-br from-[#17120e] via-[#0b0c10] to-[#070709]" />
       )}
 
-      {art === 'crimsonGlow' && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#080608] via-[#1c0805] to-[#050507]" />
-          <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-20 h-36 rounded-full bg-gradient-to-t from-[#ff3d00] via-[#ff7b29] to-[#fff0c2] blur-xl opacity-90" />
-          <div className="absolute top-[24%] left-1/2 -translate-x-1/2 w-8 h-28 rounded-full bg-gradient-to-t from-[#ff571a] to-white opacity-85 blur-[2px]" />
-        </>
+      {/* Слой 2: Реальный WebP-постер проекта (работает на мобильных и как превью до старта видео на ПК) */}
+      {posterSrc && !posterFailed && (
+        <img
+          src={posterSrc}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setPosterFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover object-top pointer-events-none"
+        />
       )}
 
-      {art === 'blueprint' && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-br from-[#120e09] via-[#090807] to-[#050507]" />
-          <div
-            className="absolute inset-0 opacity-30"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(251,191,36,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(251,191,36,0.22) 1px, transparent 1px)',
-              backgroundSize: '24px 24px'
-            }}
+      {/* Слой 3: Живое MP4-видео на десктопе */}
+      {videoSrc && canUseVideo && !videoFailed && (
+        <div
+          className={`absolute inset-0 transition-opacity duration-300 ${
+            hasFrame ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <PreviewVideo
+            src={videoSrc}
+            isPlaying={isPlaying}
+            onFirstFrame={() => setHasFrame(true)}
+            onError={() => setVideoFailed(true)}
           />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-28 border border-amber-300/70 rotate-12 shadow-[0_0_30px_rgba(251,191,36,0.3)]" />
-          <div className="absolute top-[36%] left-[38%] w-3 h-3 rounded-full bg-white shadow-[0_0_16px_#ffffff]" />
-        </>
+        </div>
       )}
 
-      {art === 'horizon' && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#070b12] via-[#0c1320] to-[#05070a]" />
-          <svg viewBox="0 0 180 240" className="absolute inset-0 w-full h-full">
-            <path
-              d="M 10 175 C 50 165, 65 100, 100 112 C 130 122, 145 72, 175 58"
-              fill="none"
-              stroke="#7dd3fc"
-              strokeWidth="3"
-            />
-            <path
-              d="M 10 175 C 50 165, 65 100, 100 112 C 130 122, 145 72, 175 58"
-              fill="none"
-              stroke="#38bdf8"
-              strokeWidth="12"
-              opacity="0.24"
-            />
-            <circle cx="145" cy="76" r="5" fill="#ffffff" />
-          </svg>
-        </>
-      )}
-
-      {art === 'chromeArc' && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-tr from-[#060708] via-[#13171b] to-[#2c3138]" />
-          <div className="absolute top-[28%] left-[18%] w-28 h-28 rounded-full border-[10px] border-stone-200/80 border-b-transparent border-l-transparent rotate-45 shadow-[0_0_25px_rgba(255,255,255,0.28)]" />
-          <div className="absolute bottom-[28%] right-[22%] w-16 h-16 rounded-full bg-amber-300/45 blur-xl" />
-        </>
-      )}
-
-      {art === 'nebula' && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0e0a1a] via-[#07070c] to-[#1a0d08]" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full bg-gradient-to-tr from-violet-500/60 via-amber-300/50 to-white/80 blur-xl" />
-          <div className="absolute top-[46%] left-[48%] w-3 h-3 rounded-full bg-white shadow-[0_0_20px_#fff]" />
-        </>
-      )}
-
-      {art === 'circuit' && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#071112] via-[#06080a] to-[#0c0a09]" />
-          <svg viewBox="0 0 180 240" className="absolute inset-0 w-full h-full">
-            <polyline
-              points="30,190 65,145 115,145 145,95 145,45"
-              fill="none"
-              stroke="#e5e5e0"
-              strokeWidth="2"
-              opacity="0.85"
-            />
-            <circle cx="65" cy="145" r="4" fill="#34d399" />
-            <circle cx="115" cy="145" r="4" fill="#ffffff" />
-            <circle cx="145" cy="95" r="5" fill="#fbbf24" />
-          </svg>
-        </>
-      )}
-
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent px-3 py-2.5 flex items-center justify-between">
-        <span className="font-mono text-[9px] sm:text-[10px] tracking-widest uppercase text-stone-200/90">
+      {/* Слой 4: Подпись карточки */}
+      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-2.5 sm:px-3 py-2 sm:py-2.5 flex items-center justify-between gap-1">
+        <span className="font-mono text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest uppercase text-stone-100 truncate">
           {label}
         </span>
-        {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />}
+        {isSelected && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#e0a66c]" />}
       </div>
     </div>
   );
 }
 
 // ============================================================================
-// 4. 3D-ГАЛЕРЕЯ С ГЛУБИНОЙ РЕЗКОСТИ (SPHERE / BARREL / HELIX)
+// 4. ВРАЩАЮЩАЯСЯ 3D-СФЕРА (НАПРЯМУЮ ИЗ PROJECTS, ПАУЗА ВНЕ ЭКРАНА)
 // ============================================================================
-function getModePosition(index, total, mode, radius) {
-  if (mode === 'barrel') {
-    const ring = index < total / 2 ? -1 : 1;
-    const half = total / 2;
-    const idxInRing = index % half;
-    const angle = (idxInRing / half) * Math.PI * 2 + (ring === 1 ? Math.PI / half : 0);
-    return {
-      x: Math.sin(angle) * (radius * 1.18),
-      y: ring * (radius * 0.56),
-      z: Math.cos(angle) * (radius * 1.18)
-    };
-  }
+function getSpherePosition(index, total, radius) {
+  if (total <= 1) return { x: 0, y: 0, z: radius };
 
-  if (mode === 'helix') {
-    const norm = index / (total - 1) - 0.5;
-    const angle = index * 0.88;
+  if (total <= 6) {
+    const angle = (index / total) * Math.PI * 2;
+    const tiltY = Math.sin(angle * 2) * (radius * 0.36);
     return {
-      x: Math.sin(angle) * (radius * 1.05),
-      y: norm * (radius * 1.95),
-      z: Math.cos(angle) * (radius * 1.05)
+      x: Math.sin(angle) * (radius * 1.12),
+      y: tiltY,
+      z: Math.cos(angle) * (radius * 1.12)
     };
   }
 
@@ -812,40 +803,28 @@ function getModePosition(index, total, mode, radius) {
   const theta = Math.PI * (1 + Math.sqrt(5)) * index;
   return {
     x: radius * Math.sin(phi) * Math.cos(theta),
-    y: radius * Math.cos(phi) * 0.92,
+    y: radius * Math.cos(phi) * 0.88,
     z: radius * Math.sin(phi) * Math.sin(theta)
   };
 }
 
-function DepthOfFieldGallery({ lang, t }) {
-  const [mode, setMode] = useState('sphere');
+function DepthOfFieldGallery({ lang, t, reducedMotion }) {
   const [selectedProjectId, setSelectedProjectId] = useState(PROJECTS[0].id);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
 
   const stageRef = useRef(null);
   const sectionRef = useRef(null);
-const [canPlayVideos, setCanPlayVideos] = useState(false);
-
-useEffect(() => {
-  const el = sectionRef.current;
-  if (!el) return;
-
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      const isDesktop = window.innerWidth >= 768;
-      setCanPlayVideos(entry.isIntersecting && isDesktop);
-    },
-    { rootMargin: '150px 0px' }
-  );
-
-  observer.observe(el);
-  return () => observer.disconnect();
-}, []);
   const cardRefs = useRef([]);
-  const modeRef = useRef('sphere');
+  const viewportWidthRef = useRef(
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
 
   const stateRef = useRef({
     rotY: 0,
-    rotX: 0.08,
+    rotX: 0.1,
     pointerX: 0,
     pointerY: 0,
     pointerInside: false,
@@ -855,105 +834,136 @@ useEffect(() => {
     touchStartY: null,
     isHorizontalDrag: false,
     dragDist: 0,
-    touchVelY: 0,
-    currentCoords: GALLERY_CARDS.map((_, i) =>
-      getModePosition(i, GALLERY_CARDS.length, 'sphere', 180)
-    )
+    touchVelY: 0
   });
 
   useEffect(() => {
-    modeRef.current = mode;
-    stateRef.current.focusTargetRotY = null;
-  }, [mode]);
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: '120px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => {
+      viewportWidthRef.current = window.innerWidth;
+      setIsDesktop(window.innerWidth >= 768);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const layoutCards = () => {
+    const s = stateRef.current;
+    const isMobile = viewportWidthRef.current < 640;
+    const radius = isMobile ? 90 : 220;
+    const focal = isMobile ? 540 : 780;
+
+    const cosY = Math.cos(s.rotY);
+    const sinY = Math.sin(s.rotY);
+    const cosX = Math.cos(s.rotX);
+    const sinX = Math.sin(s.rotX);
+
+    for (let i = 0; i < PROJECTS.length; i++) {
+      const el = cardRefs.current[i];
+      if (!el) continue;
+
+      const pos = getSpherePosition(i, PROJECTS.length, radius);
+      const x1 = pos.x * cosY + pos.z * sinY;
+      const z1 = -pos.x * sinY + pos.z * cosY;
+      const y2 = pos.y * cosX - z1 * sinX;
+      const z2 = pos.y * sinX + z1 * cosX;
+
+      const pScale = focal / (focal - z2);
+      const screenX = x1 * pScale;
+      const screenY = y2 * pScale;
+
+      const maxR = radius * 1.15;
+      const depthNorm = Math.max(0, Math.min(1, (maxR - z2) / (maxR * 2)));
+      const isHovered = s.hoveredCard === i;
+      const blurPx = isHovered ? 0 : Math.pow(depthNorm, 1.35) * 6.5;
+      const opacity = isHovered
+        ? 1
+        : Math.max(0.22, 1 - Math.pow(depthNorm, 1.15) * 0.78);
+      const brightness = isHovered
+        ? 1.1
+        : Math.max(0.38, 1.06 - depthNorm * 0.66);
+      const hoverScale = isHovered ? 1.06 : 1;
+
+      el.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(
+        1
+      )}px, 0) scale(${(pScale * hoverScale).toFixed(3)})`;
+      el.style.opacity = opacity.toFixed(3);
+      el.style.filter = `blur(${blurPx.toFixed(1)}px) brightness(${brightness.toFixed(2)})`;
+      el.style.zIndex = String(Math.round(z2 + 500));
+    }
+  };
 
   const focusCard = (cardIdx) => {
-    const isMobile = window.innerWidth < 640;
-    const radius = isMobile ? 116 : 205;
-    const targetPos = getModePosition(
-      cardIdx,
-      GALLERY_CARDS.length,
-      modeRef.current,
-      radius
-    );
-    stateRef.current.focusTargetRotY = -Math.atan2(targetPos.x, targetPos.z);
+    const isMobile = viewportWidthRef.current < 640;
+    const radius = isMobile ? 90 : 220;
+    const targetPos = getSpherePosition(cardIdx, PROJECTS.length, radius);
+    const targetAngle = -Math.atan2(targetPos.x, targetPos.z);
+
+    if (reducedMotion) {
+      stateRef.current.rotY = targetAngle;
+      stateRef.current.focusTargetRotY = null;
+      layoutCards();
+    } else {
+      stateRef.current.focusTargetRotY = targetAngle;
+    }
   };
 
   useEffect(() => {
-    let frameId;
+    layoutCards();
 
+    if (!isVisible || reducedMotion) return;
+
+    let frameId;
     const tick = () => {
       frameId = requestAnimationFrame(tick);
+      if (document.hidden) return;
+
       const s = stateRef.current;
-      const isMobile = window.innerWidth < 640;
-      const radius = isMobile ? 116 : 205;
-      const focal = isMobile ? 520 : 760;
 
       if (s.focusTargetRotY !== null) {
         let diff = (s.focusTargetRotY - s.rotY) % (Math.PI * 2);
         if (diff > Math.PI) diff -= Math.PI * 2;
         if (diff < -Math.PI) diff += Math.PI * 2;
         s.rotY += diff * 0.085;
-        if (Math.abs(diff) < 0.015) {
+        if (Math.abs(diff) < 0.012) {
           s.focusTargetRotY = null;
         }
       } else {
         const hoverBrake = s.hoveredCard !== -1 ? 0.14 : 1;
-        const baseSpin = 0.0042;
-        const cursorSteer = s.pointerInside ? s.pointerX * 0.018 : 0;
+        const baseSpin = 0.004;
+        const cursorSteer = s.pointerInside ? s.pointerX * 0.017 : 0;
         const dragPause = s.isHorizontalDrag ? 0 : 1;
         s.rotY += (baseSpin + cursorSteer) * hoverBrake * dragPause + s.touchVelY;
         s.touchVelY *= s.isHorizontalDrag ? 0.72 : 0.95;
         if (Math.abs(s.touchVelY) < 0.0002) s.touchVelY = 0;
       }
 
-      const targetRotX = s.pointerInside ? -s.pointerY * 0.36 : 0.08;
+      const targetRotX = s.pointerInside ? -s.pointerY * 0.32 : 0.1;
       s.rotX += (targetRotX - s.rotX) * 0.06;
 
-      const cosY = Math.cos(s.rotY);
-      const sinY = Math.sin(s.rotY);
-      const cosX = Math.cos(s.rotX);
-      const sinX = Math.sin(s.rotX);
-
-      for (let i = 0; i < GALLERY_CARDS.length; i++) {
-        const el = cardRefs.current[i];
-        if (!el) continue;
-
-        const target = getModePosition(i, GALLERY_CARDS.length, modeRef.current, radius);
-        const cur = s.currentCoords[i];
-        cur.x += (target.x - cur.x) * 0.085;
-        cur.y += (target.y - cur.y) * 0.085;
-        cur.z += (target.z - cur.z) * 0.085;
-
-        const x1 = cur.x * cosY + cur.z * sinY;
-        const z1 = -cur.x * sinY + cur.z * cosY;
-        const y2 = cur.y * cosX - z1 * sinX;
-        const z2 = cur.y * sinX + z1 * cosX;
-
-        const pScale = focal / (focal - z2);
-        const screenX = x1 * pScale;
-        const screenY = y2 * pScale;
-
-        const depthNorm = Math.max(0, Math.min(1, (radius - z2) / (radius * 2)));
-        const isHovered = s.hoveredCard === i;
-        const blurPx = isHovered ? 0 : Math.pow(depthNorm, 1.35) * 7.5;
-        const opacity = isHovered ? 1 : Math.max(0.16, 1 - Math.pow(depthNorm, 1.15) * 0.84);
-        const brightness = isHovered ? 1.12 : Math.max(0.32, 1.06 - depthNorm * 0.72);
-        const hoverScale = isHovered ? 1.07 : 1;
-
-        el.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(
-          1
-        )}px, 0) scale(${(pScale * hoverScale).toFixed(3)})`;
-        el.style.opacity = opacity.toFixed(3);
-        el.style.filter = `blur(${blurPx.toFixed(1)}px) brightness(${brightness.toFixed(2)})`;
-        el.style.zIndex = String(Math.round(z2 + 500));
-      }
+      layoutCards();
     };
 
     tick();
     return () => cancelAnimationFrame(frameId);
-  }, []);
+  }, [isVisible, reducedMotion]);
 
   const handleMouseMove = (e) => {
+    if (reducedMotion) return;
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -998,6 +1008,7 @@ useEffect(() => {
       s.rotY += dx * 0.012;
       s.touchVelY = Math.max(-0.14, Math.min(0.14, dx * 0.0085));
       s.dragDist += Math.abs(dx);
+      if (reducedMotion) layoutCards();
     }
 
     s.touchStartX = x;
@@ -1012,29 +1023,31 @@ useEffect(() => {
   };
 
   const activeProjectIndex = PROJECTS.findIndex((p) => p.id === selectedProjectId);
-  const activeProject = PROJECTS[activeProjectIndex] || PROJECTS[0];
+  const safeIndex = activeProjectIndex >= 0 ? activeProjectIndex : 0;
+  const activeProject = PROJECTS[safeIndex];
   const activeInfo = activeProject[lang];
   const activeDemoUrl = activeInfo.demoUrl || activeProject.demoUrl;
+  const formattedIndex = String(safeIndex + 1).padStart(2, '0');
+  const formattedTotal = String(PROJECTS.length).padStart(2, '0');
 
   const selectProjectByIndex = (idx) => {
     const wrapped = (idx + PROJECTS.length) % PROJECTS.length;
     const proj = PROJECTS[wrapped];
     setSelectedProjectId(proj.id);
-    const matchingCardIdx = GALLERY_CARDS.findIndex((c) => c.projectId === proj.id);
-    if (matchingCardIdx !== -1) focusCard(matchingCardIdx);
+    focusCard(wrapped);
   };
 
   return (
-  <section
-    id="work"
-    ref={sectionRef}
-    className="mx-auto max-w-6xl px-4 sm:px-6 py-14 space-y-7 overflow-x-clip"
-  >
+    <section
+      id="work"
+      ref={sectionRef}
+      className="scroll-mt-20 mx-auto max-w-6xl px-4 sm:px-6 py-14 space-y-7 overflow-x-clip"
+    >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
           {t.workTitle}
         </h2>
-        <p className="text-xs text-stone-400">{t.workHint}</p>
+        <p className="text-xs sm:text-sm text-stone-400">{t.workHint}</p>
       </div>
 
       <div
@@ -1044,27 +1057,29 @@ useEffect(() => {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative h-[430px] sm:h-[560px] w-full flex items-center justify-center select-none overflow-x-clip touch-pan-y"
+        onTouchCancel={handleTouchEnd}
+        className="relative h-[340px] sm:h-[520px] w-full flex items-center justify-center select-none overflow-x-clip touch-pan-y"
       >
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 48%, rgba(224,166,108,0.11) 0%, transparent 65%)'
+              'radial-gradient(circle at 50% 48%, rgba(224,166,108,0.12) 0%, transparent 65%)'
           }}
         />
 
         <div className="relative w-full h-full flex items-center justify-center">
-          {GALLERY_CARDS.map((card, idx) => {
-            const isSelected = card.projectId === selectedProjectId;
-
+          {PROJECTS.map((project, idx) => {
+            const isSelected = project.id === selectedProjectId;
             return (
               <button
-                key={card.id}
+                key={project.id}
                 type="button"
                 ref={(el) => {
                   cardRefs.current[idx] = el;
                 }}
+                aria-label={project[lang].title}
+                aria-pressed={isSelected}
                 onMouseEnter={() => {
                   stateRef.current.hoveredCard = idx;
                 }}
@@ -1073,56 +1088,33 @@ useEffect(() => {
                     stateRef.current.hoveredCard = -1;
                   }
                 }}
+                onFocus={() => {
+                  setSelectedProjectId(project.id);
+                  focusCard(idx);
+                }}
                 onClick={() => {
                   if (stateRef.current.dragDist > 10) {
                     stateRef.current.dragDist = 0;
                     return;
                   }
-                  setSelectedProjectId(card.projectId);
+                  setSelectedProjectId(project.id);
                   focusCard(idx);
                 }}
-                className={`absolute w-[104px] h-[140px] sm:w-[152px] sm:h-[206px] rounded-xl overflow-hidden text-left shadow-[0_24px_50px_rgba(0,0,0,0.85)] will-change-transform cursor-pointer border transition-colors ${
+                className={`absolute w-[112px] h-[150px] sm:w-[192px] sm:h-[256px] rounded-2xl overflow-hidden text-left shadow-[0_24px_50px_rgba(0,0,0,0.85)] cursor-pointer border transition-colors ${
                   isSelected
-                    ? 'border-amber-300/65'
-                    : 'border-white/[0.08] hover:border-white/40'
+                    ? 'border-[#e0a66c]/80'
+                    : 'border-white/[0.1] hover:border-white/40'
                 }`}
               >
-            <StudioCardVisual
-  art={card.art}
-  videoSrc={card.videoSrc || null}
-  label={card.label}
-  isSelected={isSelected}
-  shouldPlayVideo={canPlayVideos}
-/>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-1 rounded-md border border-white/15 bg-black/85 backdrop-blur-xl p-1">
-          {[
-            { id: 'sphere', label: 'SPHERE' },
-            { id: 'barrel', label: 'BARREL' },
-            { id: 'helix', label: 'HELIX' }
-          ].map((item) => {
-            const active = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setMode(item.id)}
-                className={`relative rounded px-3 py-1 text-[10px] font-mono font-semibold tracking-wider transition-colors cursor-pointer ${
-                  active ? 'text-stone-950' : 'text-stone-400 hover:text-white'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="dof-mode-pill"
-                    transition={{ type: 'spring', stiffness: 440, damping: 32 }}
-                    className="absolute inset-0 rounded bg-stone-100"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
+                <StudioCardVisual
+                  art={project.art}
+                  posterSrc={project.posterSrc || null}
+                  videoSrc={project.videoSrc || null}
+                  label={project.label}
+                  isSelected={isSelected}
+                  canUseVideo={isDesktop}
+                  isPlaying={isVisible && isDesktop && !reducedMotion}
+                />
               </button>
             );
           })}
@@ -1132,8 +1124,8 @@ useEffect(() => {
       <div className="rounded-3xl border border-white/10 bg-[#0d0e12]/85 backdrop-blur-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs text-amber-300 font-semibold">
-              {activeProject.index} / 0{PROJECTS.length}
+            <span className="font-mono text-xs text-[#e0a66c] font-semibold tabular-nums">
+              {formattedIndex} / {formattedTotal}
             </span>
             <span className="font-mono text-xs text-stone-400">
               {activeInfo.category}
@@ -1143,9 +1135,9 @@ useEffect(() => {
           <AnimatePresence mode="wait">
             <motion.div
               key={`${lang}-${activeProject.id}`}
-              initial={{ opacity: 0, y: 8 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
               className="space-y-2"
             >
@@ -1160,37 +1152,45 @@ useEffect(() => {
         </div>
 
         <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => selectProjectByIndex(activeProjectIndex - 1)}
-              aria-label="Previous project"
-              className="h-10 w-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
+              onClick={() => selectProjectByIndex(safeIndex - 1)}
+              aria-label={t.prevProject}
+              className="h-11 w-11 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
             >
               <ChevronLeft size={18} />
             </button>
 
-            <div className="flex items-center gap-1.5 px-1">
-              {PROJECTS.map((p, idx) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => selectProjectByIndex(idx)}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    p.id === selectedProjectId
-                      ? 'w-6 bg-amber-300'
-                      : 'w-2 bg-white/20 hover:bg-white/40'
-                  }`}
-                  aria-label={p[lang].title}
-                />
-              ))}
+            <div className="flex items-center px-1">
+              {PROJECTS.map((p, idx) => {
+                const isActive = p.id === selectedProjectId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => selectProjectByIndex(idx)}
+                    aria-label={p[lang].title}
+                    aria-pressed={isActive}
+                    className="h-11 min-w-[28px] sm:min-w-[32px] flex items-center justify-center cursor-pointer group"
+                  >
+                    <span
+                      className={`h-2 rounded-full transition-all ${
+                        isActive
+                          ? 'w-6 bg-[#e0a66c]'
+                          : 'w-2 bg-white/25 group-hover:bg-white/50'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
             </div>
 
             <button
               type="button"
-              onClick={() => selectProjectByIndex(activeProjectIndex + 1)}
-              aria-label="Next project"
-              className="h-10 w-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
+              onClick={() => selectProjectByIndex(safeIndex + 1)}
+              aria-label={t.nextProject}
+              className="h-11 w-11 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
             >
               <ChevronRight size={18} />
             </button>
@@ -1200,8 +1200,8 @@ useEffect(() => {
             <a
               href={activeDemoUrl}
               target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 hover:bg-amber-200 text-stone-950 px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 hover:bg-[#f0c896] text-stone-950 px-5 py-3 text-xs sm:text-sm font-bold transition-colors"
             >
               <span>{t.openSite}</span>
               <ArrowUpRight size={15} />
@@ -1209,22 +1209,24 @@ useEffect(() => {
             <a
               href={activeProject.githubUrl}
               target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 hover:border-white/40 text-stone-200 px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 hover:border-white/40 text-stone-200 px-4 py-3 text-xs sm:text-sm font-semibold transition-colors"
             >
-             <Code2 size={15} />
+              <Code2 size={15} />
               <span>{t.openCode}</span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* Все 5 проектов в DOM для поисковых систем */}
+      {/* Все проекты в DOM для поисковых систем */}
       <div className="sr-only">
         {PROJECTS.map((proj) => (
           <article key={proj.id}>
             <h3>{proj[lang].title}</h3>
-            <p>{proj[lang].category} — {proj[lang].summary}</p>
+            <p>
+              {proj[lang].category} — {proj[lang].summary}
+            </p>
             <p>{proj[lang].stack}</p>
           </article>
         ))}
@@ -1239,47 +1241,140 @@ useEffect(() => {
 export default function App() {
   const [lang, setLang] = useState('ru');
   const [openCap, setOpenCap] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('work');
+  const [copiedHandle, setCopiedHandle] = useState(false);
 
-
+  const headerRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
   const t = COPY[lang];
 
-  return (
-    <div className="min-h-screen bg-[#070709] text-stone-100 relative overflow-x-clip selection:bg-amber-300 selection:text-stone-950">
-      {/* Reactive Three.js Wave Field */}
-      <DynamicWaveCanvas/>
+  // Синхронизируем <html lang="..."> при переключении RU / EN
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
-      {/* Minimal Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#070709]/75 backdrop-blur-md">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  // Закрытие мобильного меню по Escape, клику вне шапки и ресайзу на десктоп
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+
+    const onPointerDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
+
+  // Подсветка активного пункта меню при прокрутке
+  useEffect(() => {
+    const ids = ['work', 'pricing', 'scope', 'faq'];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px' }
+    );
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const handleCopyTelegram = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.handle);
+      setCopiedHandle(true);
+      setTimeout(() => setCopiedHandle(false), 2000);
+    } catch {
+      window.open(PROFILE.telegramUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const navItems = [
+    { id: 'work', href: '#work', label: t.navWork },
+    { id: 'pricing', href: '#pricing', label: t.navPricing },
+    { id: 'scope', href: '#scope', label: t.navScope },
+    { id: 'faq', href: '#faq', label: 'FAQ' }
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#070709] text-stone-100 relative overflow-x-clip">
+      <DynamicWaveCanvas reducedMotion={reducedMotion} />
+
+      {/* Шапка */}
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#070709]/80 backdrop-blur-md"
+      >
+        <div className="mx-auto max-w-6xl px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
           <a
             href="#top"
-            className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-stone-100"
+            className="whitespace-nowrap shrink-0 font-mono text-[11px] sm:text-sm font-semibold tracking-wider sm:tracking-widest text-stone-100 py-2"
           >
             {PROFILE.brand}
           </a>
-<nav className="hidden md:flex items-center gap-8 text-xs font-medium text-stone-400">
-            <a href="#work" className="hover:text-white transition-colors">
-              {t.navWork}
-            </a>
-            <a href="#pricing" className="hover:text-white transition-colors">
-              {t.navPricing}
-            </a>
-          <a href="#scope" className="hover:text-white transition-colors">
-              {t.navScope}
-            </a>
-            <a href="#faq" className="hover:text-white transition-colors">
-              FAQ
-            </a>
+
+          <nav
+            aria-label={lang === 'ru' ? 'Основная навигация' : 'Main navigation'}
+            className="hidden md:flex items-center gap-7 text-xs font-medium"
+          >
+            {navItems.map((item) => {
+              const isCurrent = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  aria-current={isCurrent ? 'location' : undefined}
+                  className={`py-2 transition-colors ${
+                    isCurrent
+                      ? 'text-[#f0c896]'
+                      : 'text-stone-400 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center rounded-full border border-white/10 bg-white/[0.03] p-0.5 text-[11px] font-mono">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <div
+              role="group"
+              aria-label={lang === 'ru' ? 'Выбор языка' : 'Language switcher'}
+              className="flex items-center rounded-full border border-white/10 bg-white/[0.03] p-0.5 text-[11px] font-mono"
+            >
               {['ru', 'en'].map((code) => (
                 <button
                   key={code}
                   type="button"
+                  aria-pressed={lang === code}
                   onClick={() => setLang(code)}
-                  className={`rounded-full px-2.5 py-1 uppercase transition-colors cursor-pointer ${
+                  className={`min-h-[34px] min-w-[30px] sm:min-w-[36px] rounded-full px-2 sm:px-2.5 py-1 uppercase transition-colors cursor-pointer ${
                     lang === code
                       ? 'bg-stone-100 text-stone-950 font-semibold'
                       : 'text-stone-400 hover:text-white'
@@ -1290,36 +1385,65 @@ export default function App() {
               ))}
             </div>
 
-       <a
-  href={PROFILE.telegramUrl}
-  target="_blank"
-  rel="noreferrer"
-  className="inline-flex items-center gap-1 rounded-full bg-stone-100 hover:bg-amber-200 text-stone-950 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold transition-colors"
->
-  <span>{t.navContact}</span>
-  <ArrowUpRight size={14} />
-</a>
+            <a
+              href={PROFILE.telegramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-full bg-stone-100 hover:bg-[#f0c896] text-stone-950 px-2.5 sm:px-4 min-h-[36px] sm:min-h-[38px] text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap"
+            >
+              <span>{t.navContact}</span>
+              <ArrowUpRight size={14} />
+            </a>
+
+            <button
+              type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileMenuOpen ? t.closeMenu : t.openMenu}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="md:hidden h-11 w-11 shrink-0 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/10 flex items-center justify-center text-stone-200 transition-colors cursor-pointer"
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
+
+        {/* Мобильная навигация */}
+        {mobileMenuOpen && (
+          <nav
+            id="mobile-nav-drawer"
+            aria-label={lang === 'ru' ? 'Мобильная навигация' : 'Mobile navigation'}
+            className="md:hidden border-t border-white/[0.08] bg-[#070709]/95 px-4 py-3"
+          >
+            <div className="flex flex-col gap-1">
+              {navItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`min-h-[44px] flex items-center justify-between rounded-xl px-3 text-sm font-medium transition-colors ${
+                    activeSection === item.id
+                      ? 'bg-[#e0a66c]/15 text-[#f0c896]'
+                      : 'text-stone-300 hover:bg-white/[0.05] hover:text-white'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight size={14} className="opacity-60" />
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main id="top" className="relative z-10 overflow-x-clip">
         {/* HERO */}
         <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center overflow-x-clip">
           <div className="lg:col-span-7 space-y-6">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
+            <motion.h1
+              initial={reducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="font-mono text-xs uppercase tracking-widest text-amber-300/90"
-            >
-              {t.eyebrow}
-            </motion.p>
-
-           <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08 }}
+              transition={{ duration: 0.6 }}
               className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.12]"
             >
               <span className="block">{t.heroTitle1}</span>
@@ -1327,23 +1451,23 @@ export default function App() {
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.16 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
               className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl"
             >
               {t.heroSub}
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.24 }}
+              transition={{ duration: 0.6, delay: 0.18 }}
               className="flex flex-wrap items-center gap-3 pt-2"
             >
               <a
                 href="#work"
-                className="inline-flex items-center gap-2 rounded-full bg-stone-100 hover:bg-amber-200 text-stone-950 px-6 py-3.5 text-xs sm:text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-stone-100 hover:bg-[#f0c896] text-stone-950 px-6 py-3.5 text-xs sm:text-sm font-bold transition-colors"
               >
                 <span>{t.ctaWork}</span>
                 <ArrowUpRight size={16} />
@@ -1351,7 +1475,7 @@ export default function App() {
               <a
                 href={PROFILE.telegramUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] text-stone-200 px-6 py-3.5 text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Send size={15} />
@@ -1361,82 +1485,103 @@ export default function App() {
           </div>
 
           <div className="lg:col-span-5">
-            <SeamlessPortrait avatarUrl={PROFILE.avatarUrl} />
+            <SeamlessPortrait
+              avatarUrl={PROFILE.avatarUrl}
+              alt={t.portraitAlt}
+              reducedMotion={reducedMotion}
+            />
           </div>
         </section>
 
-        {/* TRUE 3D DEPTH-OF-FIELD GALLERY */}
-        <DepthOfFieldGallery lang={lang} t={t} />
-        <Suspense
-  fallback={
-    <div
-      id="pricing"
-      className="mx-auto max-w-6xl px-4 sm:px-6 py-16 text-center font-mono text-xs text-stone-500"
-    >
-      {lang === 'ru' ? 'Загрузка конструктора...' : 'Loading builder...'}
-    </div>
-  }
->
-  <SiteBuilder lang={lang} telegramUrl={PROFILE.telegramUrl} />
-</Suspense>
+        {/* 3D-СФЕРА ПРОЕКТОВ */}
+        <DepthOfFieldGallery lang={lang} t={t} reducedMotion={reducedMotion} />
 
-        {/* CAPABILITIES */}
-        <section id="scope" className="mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-amber-300/90">
-              {t.scopeEyebrow}
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              {t.scopeTitle}
-            </h2>
-          </div>
+        {/* КОНСТРУКТОР ЦЕНЫ */}
+        <Suspense
+          fallback={
+            <div
+              id="pricing"
+              className="mx-auto max-w-6xl px-4 sm:px-6 py-16 text-center font-mono text-xs text-stone-400"
+            >
+              {lang === 'ru' ? 'Загрузка конструктора...' : 'Loading builder...'}
+            </div>
+          }
+        >
+          <SiteBuilder
+            lang={lang}
+            telegramUrl={PROFILE.telegramUrl}
+            reducedMotion={reducedMotion}
+          />
+        </Suspense>
+
+        {/* НАПРАВЛЕНИЯ РАБОТЫ */}
+        <section
+          id="scope"
+          className="scroll-mt-20 mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8"
+        >
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            {t.scopeTitle}
+          </h2>
 
           <div className="border-t border-white/10 divide-y divide-white/10">
             {t.capabilities.map((item, idx) => {
               const isOpen = openCap === idx;
+              const panelId = `cap-panel-${item.id}`;
               return (
-                <div key={item.num} className="py-5 sm:py-6">
+                <div key={item.id} className="py-4 sm:py-5">
                   <button
                     type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => setOpenCap(isOpen ? -1 : idx)}
-                    className="w-full flex items-center justify-between gap-4 text-left group cursor-pointer"
+                    className="w-full min-h-[48px] flex items-center justify-between gap-4 text-left group cursor-pointer"
                   >
-                    <div className="flex items-baseline gap-4 sm:gap-8">
-                      <span className="font-mono text-xs text-amber-300/90">
-                        {item.num}
-                      </span>
-                      <span className="text-lg sm:text-2xl font-bold text-stone-100 group-hover:text-amber-200 transition-colors">
-                        {item.title}
-                      </span>
-                    </div>
+                    <span
+                      className={`text-lg sm:text-2xl font-bold transition-colors ${
+                        isOpen
+                          ? 'text-[#f0c896]'
+                          : 'text-stone-100 group-hover:text-[#f0c896]'
+                      }`}
+                    >
+                      {item.title}
+                    </span>
 
                     <div className="flex items-center gap-4 shrink-0">
-                      <span className="hidden md:inline-block font-mono text-xs text-stone-500">
+                      <span className="hidden md:inline-block font-mono text-xs text-stone-400">
                         {item.stack}
                       </span>
-                      <span className="h-8 w-8 rounded-full border border-white/15 flex items-center justify-center text-stone-300 group-hover:border-white/40 transition-colors">
+                      <span
+                        aria-hidden="true"
+                        className={`h-9 w-9 rounded-full border flex items-center justify-center transition-colors ${
+                          isOpen
+                            ? 'border-[#e0a66c]/50 bg-[#e0a66c]/15 text-[#f0c896]'
+                            : 'border-white/15 text-stone-300 group-hover:border-white/40'
+                        }`}
+                      >
                         {isOpen ? <Minus size={14} /> : <Plus size={14} />}
                       </span>
                     </div>
                   </button>
-<motion.div
-  initial={false}
-  animate={{
-    height: isOpen ? 'auto' : 0,
-    opacity: isOpen ? 1 : 0
-  }}
-  transition={{ duration: 0.25, ease: 'easeInOut' }}
-  className="overflow-hidden"
->
-  <div className="pt-3 pl-8 sm:pl-14 pr-4 max-w-2xl space-y-2">
-    <p className="text-sm sm:text-base text-stone-400 leading-relaxed">
-      {item.detail}
-    </p>
-    <p className="md:hidden font-mono text-xs text-stone-500">
-      {item.stack}
-    </p>
-  </div>
-</motion.div>
+
+                  <div
+                    id={panelId}
+                    className={`grid transition-all duration-200 ease-out ${
+                      isOpen
+                        ? 'grid-rows-[1fr] opacity-100 mt-3'
+                        : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="pr-4 max-w-2xl space-y-2">
+                        <p className="text-sm sm:text-base text-stone-400 leading-relaxed">
+                          {item.detail}
+                        </p>
+                        <p className="md:hidden font-mono text-xs text-stone-400">
+                          {item.stack}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -1448,8 +1593,7 @@ export default function App() {
         {/* FOOTER */}
         <footer id="contact" className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-20">
           <div className="rounded-3xl border border-white/10 bg-[#0d0e12]/85 backdrop-blur-xl p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <p className="font-mono text-xs text-amber-300/90">{PROFILE.brand}</p>
+            <div className="space-y-2.5 max-w-xl">
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 {t.footerTitle}
               </h2>
@@ -1462,16 +1606,36 @@ export default function App() {
               <a
                 href={PROFILE.telegramUrl}
                 target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-stone-100 hover:bg-amber-200 text-stone-950 px-6 py-3.5 text-sm font-bold transition-colors"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-stone-100 hover:bg-[#f0c896] text-stone-950 px-6 py-3.5 text-sm font-bold transition-colors"
               >
                 <Send size={15} />
                 <span>{t.footerBtn}</span>
               </a>
+
+              <button
+                type="button"
+                onClick={handleCopyTelegram}
+                aria-label={t.copyHandleAria}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 hover:border-[#e0a66c]/60 text-stone-200 px-4 py-3.5 font-mono text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+              >
+                {copiedHandle ? (
+                  <>
+                    <Check size={14} className="text-[#e0a66c]" />
+                    <span className="text-[#f0c896]">{t.copiedLabel}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={14} className="text-stone-400" />
+                    <span>{PROFILE.handle}</span>
+                  </>
+                )}
+              </button>
+
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 hover:border-white/40 text-stone-200 px-5 py-3.5 text-sm font-semibold transition-colors"
               >
                 <Code2 size={15} />

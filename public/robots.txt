@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gift-web-eight.vercel.app/sitemap.xml
+Sitemap: https://flowavp.com/sitemap.xml

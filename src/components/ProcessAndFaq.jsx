@@ -2,7 +2,6 @@ import { useState } from 'react';
 
 const PROCESS_FAQ_COPY = {
   ru: {
-    processEyebrow: 'Как строится работа',
     processTitle: 'Понятные этапы без сюрпризов',
     processSub:
       'Вы видите промежуточные результаты на живой ссылке, а не в последний день перед сдачей.',
@@ -11,7 +10,7 @@ const PROCESS_FAQ_COPY = {
         num: '01',
         term: '1–2 дня',
         title: 'Разбор задачи и смета',
-       desc: 'Созваниваемся или переписываемся в Telegram. Фиксируем структуру, точную цену, сроки и понятное ТЗ до начала работы.'
+        desc: 'Созваниваемся или переписываемся в Telegram. Фиксируем структуру, точную цену, сроки и понятное ТЗ до начала работы.'
       },
       {
         num: '02',
@@ -32,7 +31,6 @@ const PROCESS_FAQ_COPY = {
         desc: 'Подключаю ваш домен, HTTPS, базовую SEO-разметку и защиту. Передаю исходники и доступы, затем 14 дней бесплатной техподдержки.'
       }
     ],
-    faqEyebrow: 'Частые вопросы',
     faqTitle: 'Ответы до старта',
     faqBottomText: 'Не нашли ответ на свой вопрос?',
     faqBottomCta: 'Спросить в Telegram',
@@ -68,7 +66,6 @@ const PROCESS_FAQ_COPY = {
     ]
   },
   en: {
-    processEyebrow: 'How we work',
     processTitle: 'Clear stages, no guesswork',
     processSub:
       'You see live progress on a staging link throughout the build — not on the final day.',
@@ -98,7 +95,6 @@ const PROCESS_FAQ_COPY = {
         desc: 'Domain setup, HTTPS, technical SEO, security headers, full source code handoff, and 14 days of post-launch support.'
       }
     ],
-    faqEyebrow: 'FAQ',
     faqTitle: 'Questions before we start',
     faqBottomText: 'Have a different question?',
     faqBottomCta: 'Ask in Telegram',
@@ -142,12 +138,12 @@ export function ProcessAndFaq({ lang = 'ru', telegramUrl }) {
   return (
     <>
       {/* ЭТАПЫ РАБОТЫ */}
-      <section id="process" className="mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
+      <section
+        id="process"
+        className="scroll-mt-20 mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8"
+      >
         <div className="max-w-2xl">
-          <span className="font-mono text-xs uppercase tracking-widest text-amber-300/90">
-            {t.processEyebrow}
-          </span>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             {t.processTitle}
           </h2>
           <p className="mt-3 text-sm sm:text-base text-stone-400 leading-relaxed">
@@ -159,14 +155,14 @@ export function ProcessAndFaq({ lang = 'ru', telegramUrl }) {
           {t.steps.map((step) => (
             <li
               key={step.num}
-              className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 flex flex-col justify-between gap-4 hover:border-amber-300/30 transition-colors"
+              className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 flex flex-col justify-between gap-4 hover:border-[#e0a66c]/35 transition-colors"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-amber-300">
+                  <span className="font-mono text-xs font-semibold text-[#e0a66c] tabular-nums">
                     {step.num}
                   </span>
-                  <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[11px] text-stone-400">
+                  <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[11px] text-stone-400 tabular-nums">
                     {step.term}
                   </span>
                 </div>
@@ -183,16 +179,14 @@ export function ProcessAndFaq({ lang = 'ru', telegramUrl }) {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-20 mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
+      <section
+        id="faq"
+        className="scroll-mt-20 mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8"
+      >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-amber-300/90">
-              {t.faqEyebrow}
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              {t.faqTitle}
-            </h2>
-          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            {t.faqTitle}
+          </h2>
 
           {telegramUrl && (
             <div className="flex items-center gap-3 text-xs sm:text-sm text-stone-400">
@@ -201,7 +195,7 @@ export function ProcessAndFaq({ lang = 'ru', telegramUrl }) {
                 href={telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-amber-300 hover:text-amber-200 underline underline-offset-4 transition-colors whitespace-nowrap"
+                className="font-medium text-[#f0c896] hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap"
               >
                 {t.faqBottomCta}
               </a>
@@ -212,26 +206,30 @@ export function ProcessAndFaq({ lang = 'ru', telegramUrl }) {
         <div className="border-t border-white/10 divide-y divide-white/10">
           {t.faqs.map((item, idx) => {
             const isOpen = openFaq === idx;
+            const panelId = `faq-panel-${idx}`;
             return (
               <div key={item.q} className="py-4 sm:py-5">
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-controls={panelId}
                   onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  className="w-full flex items-center justify-between gap-4 text-left group cursor-pointer"
+                  className="w-full min-h-[48px] flex items-center justify-between gap-4 text-left group cursor-pointer"
                 >
                   <span
                     className={`text-base sm:text-lg font-semibold transition-colors ${
-                      isOpen ? 'text-amber-200' : 'text-stone-100 group-hover:text-white'
+                      isOpen
+                        ? 'text-[#f0c896]'
+                        : 'text-stone-100 group-hover:text-white'
                     }`}
                   >
                     {item.q}
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`shrink-0 h-7 w-7 rounded-full border flex items-center justify-center transition-all duration-200 ${
+                    className={`shrink-0 h-8 w-8 rounded-full border flex items-center justify-center transition-all duration-200 ${
                       isOpen
-                        ? 'border-amber-300/50 bg-amber-300/15 text-amber-300 rotate-45'
+                        ? 'border-[#e0a66c]/55 bg-[#e0a66c]/15 text-[#f0c896] rotate-45'
                         : 'border-white/15 bg-white/[0.03] text-stone-400 group-hover:border-white/30 group-hover:text-white'
                     }`}
                   >
@@ -247,8 +245,11 @@ export function ProcessAndFaq({ lang = 'ru', telegramUrl }) {
                 </button>
 
                 <div
+                  id={panelId}
                   className={`grid transition-all duration-200 ease-out ${
-                    isOpen ? 'grid-rows-[1fr] opacity-100 mt-3' : 'grid-rows-[0fr] opacity-0'
+                    isOpen
+                      ? 'grid-rows-[1fr] opacity-100 mt-3'
+                      : 'grid-rows-[0fr] opacity-0'
                   }`}
                 >
                   <div className="overflow-hidden">
